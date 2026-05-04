@@ -12,6 +12,6 @@ provider "aws" {
 }
 
 resource "aws_instance" "example" {
-    ami = "ami-0555235cac92fff3f"
-    instance_type = "t2.micro"
+    ami = "ami-0478d64d580a0c8e5"
+    instance_type = "t3.micro"
 }

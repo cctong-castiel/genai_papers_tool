@@ -80,3 +80,11 @@ MANIFEST
 ### --- OS Specific --- ###
 .DS_Store
 Thumbs.db
+
+### Terraform
+.terraform/
+*.tfstate
+*.tfstate.backup
+.terraform.tfstate
+.terraform.tfstate.backup
+.terraform.lock.hcl
