@@ -7,8 +7,9 @@ terraform {
     }
 }
 
+# Default provider for ap-northeast-1
 provider "aws" {
-    region = "ap-northeast-1"
+    region = "us-east-1"
 }
 
 resource "aws_instance" "example" {
@@ -17,7 +18,7 @@ resource "aws_instance" "example" {
 }
 
 resource "aws_s3_bucket" "s3_example" {
-  bucket = "my-tf-test-bucket"
+  bucket = "my-tf-test-bucket-32472323"
 
   tags = {
     Name        = "My bucket"
