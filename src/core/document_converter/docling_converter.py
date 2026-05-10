@@ -1,0 +1,22 @@
+from docling.document_converter import DocumentConverter
+
+from src.core.document_converter.base import BaseDocumentConverter
+
+
+class DoclingConverter(BaseDocumentConverter):
+    def __init__(self):
+        self.converter = DocumentConverter()
+
+    def export_to_markdown(self, source: str) -> str:
+        # convert the source to markdown format
+        result = self.converter.convert(source)
+        markdown_content = result.document.export_to_markdown()
+        
+        return markdown_content
+    
+
+if __name__ == "__main__":
+    converter = DoclingConverter()
+    source = "https://arxiv.org/pdf/2406.12120" 
+    markdown_result = converter.export_to_markdown(source)
+    print(markdown_result)
