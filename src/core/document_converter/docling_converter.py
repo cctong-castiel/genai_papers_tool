@@ -8,6 +8,13 @@ class DoclingConverter(BaseDocumentConverter):
         self.converter = DocumentConverter()
 
     def export_to_markdown(self, source: str) -> str:
+        """
+        Export a document to markdown format.
+
+        :param source (str): The source document path or URL.
+
+        :return (str): The markdown content.
+        """
         # convert the source to markdown format
         result = self.converter.convert(source)
         markdown_content = result.document.export_to_markdown()
