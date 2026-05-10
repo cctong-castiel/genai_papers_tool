@@ -17,20 +17,17 @@ resource "aws_instance" "example" {
     instance_type = "t3.micro"
 }
 
-resource "aws_s3_bucket" "s3_example" {
-  bucket = "my-tf-test-bucket-32472323"
-
-  tags = {
-    Name        = "My bucket"
-    Environment = "Dev"
-  }
+# 1. Define the S3 Bucket
+resource "aws_s3_bucket" "terraform_state" {
+  bucket = "devops-directive-tf-state-983493"
 }
 
-resource "aws_s3_bucket_versioning" "terraform_state" {
-    bucket = "devops-directive-tf-state"
-    versioning_configuration {
-        status = "Enabled"
-    }
+# 2. Enable Versioning (Standalone Resource)
+resource "aws_s3_bucket_versioning" "terraform_state_versioning" {
+  bucket = aws_s3_bucket.terraform_state.id
+  versioning_configuration {
+    status = "Enabled"
+  }
 }
 
 resource "aws_dynamodb_table" "terraform_locks" {
