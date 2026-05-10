@@ -88,3 +88,6 @@ Thumbs.db
 .terraform.tfstate
 .terraform.tfstate.backup
 .terraform.lock.hcl
+
+### database
+papers.db
