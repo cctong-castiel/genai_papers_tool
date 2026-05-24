@@ -51,6 +51,8 @@ class ArxivProcessor(BasePaperProcessor):
         metadata_list = []
         for result in self.client.results(search):
 
+            print(f"result: {vars(result)}\n")
+
             # check if the paper is already downloaded
             if self.db.is_paper_downloaded(paper_id=result.entry_id):
                 logger.info(f"Paper with ID {result.entry_id} is already downloaded. Skipping metadata generation.")
@@ -60,8 +62,11 @@ class ArxivProcessor(BasePaperProcessor):
                 "paper_id": result.entry_id,
                 "title": result.title,
                 "authors": [author.name for author in result.authors],
-                "published": result.published,
+                "updated_timestamp": result.updated,
+                "published_timestamp": result.published,
                 "summary": result.summary,
+                "comment": result.comment,
+                "primary_category": result.primary_category,
                 "pdf_url": result.pdf_url,
                 "download_date": datetime.now()
             }
@@ -71,8 +76,11 @@ class ArxivProcessor(BasePaperProcessor):
                 paper_id=metadata["paper_id"],
                 title=metadata["title"],
                 authors=", ".join(metadata["authors"]),
-                published=metadata["published"].isoformat(),
+                updated=metadata["updated_timestamp"].isoformat(),
+                published=metadata["published_timestamp"].isoformat(),
                 summary=metadata["summary"],
+                comment=metadata["comment"],
+                primary_category=metadata["primary_category"],
                 pdf_url=metadata["pdf_url"],
                 date=metadata["download_date"]
             )

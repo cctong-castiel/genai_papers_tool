@@ -91,3 +91,7 @@ Thumbs.db
 
 ### database
 papers.db
+
+### tests/output
+tests/output/academic_graph.html
+tests/output/test.json
