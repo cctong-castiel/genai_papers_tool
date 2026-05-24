@@ -9,7 +9,7 @@ class BaseGraph(ABC):
         self.driver = GraphDatabase.driver(uri, auth=auth) if auth else GraphDatabase.driver(uri)
 
     @abstractmethod
-    def enforce_uniqueness(self, label: str, property_key: str) -> None
+    def enforce_uniqueness(self, label: str, property_key: str) -> None:
         pass
 
     @abstractmethod

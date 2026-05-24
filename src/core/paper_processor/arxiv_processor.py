@@ -2,15 +2,16 @@ from datetime import datetime
 import arxiv
 import logging
 
-from src.core.paper_processor.base import BasePaperProcessor
 from src.core.database.sqlite import PaperDatabase
+from src.core.graph.graph_db import GraphDB
 
 
 logger = logging.getLogger(__name__)
 
-class ArxivProcessor(BasePaperProcessor):
+class ArxivProcessor:
     def __init__(self, 
-                 db_manager,
+                 db_manager: PaperDatabase,
+                 graph_db_manager: GraphDB,
                  page_size: int = 10, 
                  delay: int = 3, 
                  retries: int = 3):
@@ -20,6 +21,7 @@ class ArxivProcessor(BasePaperProcessor):
             num_retries=retries
         )
         self.db = db_manager
+        self.graph_db = graph_db_manager
 
     def fetch_paper(self, query: str, sort_by: arxiv.SortCriterion, limit: int = 50) -> arxiv.Search:
         """
@@ -40,6 +42,63 @@ class ArxivProcessor(BasePaperProcessor):
         )
         return search
     
+    def save_to_db(self, metadata: dict) -> None:
+        """
+        Save the paper metadata to the database.
+
+        :param metadata (dict): A dictionary containing paper metadata.
+        """
+        # Save the metadata to the database
+        self.db.add_paper(
+            paper_id=metadata["paper_id"],
+            title=metadata["title"],
+            authors=", ".join(metadata["authors"]),
+            updated_timestamp=metadata["updated_timestamp"].isoformat(),
+            published_timestamp=metadata["published_timestamp"].isoformat(),
+            summary=metadata["summary"],
+            comment=metadata["comment"],
+            primary_category=metadata["primary_category"],
+            pdf_url=metadata["pdf_url"],
+            date=metadata["download_date"]
+        )
+
+    def save_to_graph_db(self, metadata: dict) -> None:
+        """
+        Save the paper metadata to the graph database.
+
+        :param metadata (dict): A dictionary containing paper metadata.
+        """
+        # Implement logic to save metadata to graph database
+
+        # get the author and paper information in the metadata
+        authors = metadata["authors"]
+        paper_id = metadata["paper_id"]
+        title = metadata["title"]
+
+        # Create a node for the paper
+        self.graph_db.create_node(
+            label="Paper",
+            properties={
+                "paper_id": paper_id,
+                "title": title,
+                "updated_timestamp": metadata["updated_timestamp"].isoformat(),
+                "published_timestamp": metadata["published_timestamp"].isoformat(),
+                "summary": metadata["summary"],
+                "comment": metadata["comment"],
+                "primary_category": metadata["primary_category"],
+                "pdf_url": metadata["pdf_url"],
+            }
+        )
+        paper_node_id = self.graph_db.get_node_id(label="Paper", property_key="title", property_value=title)
+
+        # Create a node for each author and create a relationship between the author and the paper
+        for author in authors:
+            self.graph_db.create_node(label="Author", properties={"name": author})
+            author_node_id = self.graph_db.get_node_id(label="Author", property_key="name", property_value=author)
+            self.graph_db.create_relationship(
+                from_node_id=author_node_id, to_node_id=paper_node_id, relationship_type="AUTHORED"
+            )
+
     def generate_metadata(self, search: arxiv.Search) -> list:
         """
         Generate metadata for each paper in the search results.
@@ -72,18 +131,10 @@ class ArxivProcessor(BasePaperProcessor):
             }
 
             # Save the metadata to the database
-            self.db.add_paper(
-                paper_id=metadata["paper_id"],
-                title=metadata["title"],
-                authors=", ".join(metadata["authors"]),
-                updated=metadata["updated_timestamp"].isoformat(),
-                published=metadata["published_timestamp"].isoformat(),
-                summary=metadata["summary"],
-                comment=metadata["comment"],
-                primary_category=metadata["primary_category"],
-                pdf_url=metadata["pdf_url"],
-                date=metadata["download_date"]
-            )
+            self.save_to_db(metadata)
+
+            # Save the metadata to the graph database
+            self.save_to_graph_db(metadata)
 
             # Append the metadata to the list
             metadata_list.append(metadata)
@@ -91,8 +142,19 @@ class ArxivProcessor(BasePaperProcessor):
     
 
 if __name__ == "__main__":
+    import os
+    import dotenv
+
+    dotenv.load_dotenv()
+    graph_username = os.getenv("GRAPH_USERNAME")
+    graph_password = os.getenv("GRAPH_PASSWORD")
+
     db_manager = PaperDatabase(table_name="test_papers_index")
-    processor = ArxivProcessor(db_manager=db_manager)
+    graph_db_manager = GraphDB(uri="neo4j://127.0.0.1:7687", auth=(graph_username, graph_password))
+    processor = ArxivProcessor(
+        db_manager=db_manager,
+        graph_db_manager=graph_db_manager
+    )
     search_results = processor.fetch_paper("deep learning", arxiv.SortCriterion.Relevance, limit=5)
     metadata = processor.generate_metadata(search_results)
     for index, paper in enumerate(metadata):
