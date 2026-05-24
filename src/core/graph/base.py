@@ -1,5 +1,4 @@
 from abc import ABC, abstractmethod
-import neo4j
 from neo4j import GraphDatabase
 
 
