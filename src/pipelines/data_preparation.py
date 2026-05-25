@@ -43,7 +43,7 @@ def prepare_data(paper_type: str = "deep learning", limit: int = 5) -> str:
     logger.info("Data preparation complete.")
     return "prepared_data"
 
-@flow
+@flow(name="genai_paper_data_preparation_flow")
 def data_preparation_flow(paper_type: str = "deep learning", limit: int = 5) -> None:
     # get the paper type from arguments
     prepared_data = prepare_data(paper_type=paper_type, limit=limit)
