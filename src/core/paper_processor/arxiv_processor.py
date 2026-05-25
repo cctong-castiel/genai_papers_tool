@@ -48,6 +48,7 @@ class ArxivProcessor:
 
         :param metadata (dict): A dictionary containing paper metadata.
         """
+        print("Saving metadata to database")
         # Save the metadata to the database
         self.db.add_paper(
             paper_id=metadata["paper_id"],
@@ -61,6 +62,7 @@ class ArxivProcessor:
             pdf_url=metadata["pdf_url"],
             date=metadata["download_date"]
         )
+        print("Metadata saved to database")
 
     def save_to_graph_db(self, metadata: dict) -> None:
         """
@@ -68,6 +70,7 @@ class ArxivProcessor:
 
         :param metadata (dict): A dictionary containing paper metadata.
         """
+        print("Saving metadata to graph database")
         # Implement logic to save metadata to graph database
 
         # get the author and paper information in the metadata
@@ -98,6 +101,7 @@ class ArxivProcessor:
             self.graph_db.create_relationship(
                 from_node_id=author_node_id, to_node_id=paper_node_id, relationship_type="AUTHORED"
             )
+        print("Metadata saved to graph database")
 
     def generate_metadata(self, search: arxiv.Search) -> list:
         """
@@ -108,9 +112,9 @@ class ArxivProcessor:
         :return (list): A list of dictionaries containing paper metadata.
         """
         metadata_list = []
-        for result in self.client.results(search):
+        for index, result in enumerate(self.client.results(search)):
 
-            print(f"result: {vars(result)}\n")
+            print(f"result {index}\n")
 
             # check if the paper is already downloaded
             if self.db.is_paper_downloaded(paper_id=result.entry_id):
@@ -138,6 +142,7 @@ class ArxivProcessor:
 
             # Append the metadata to the list
             metadata_list.append(metadata)
+            print(f"Metadata for paper {index + 1} generated and saved.")
         return metadata_list
     
 

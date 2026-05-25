@@ -28,7 +28,7 @@ class GraphDB(BaseGraph):
         with self.driver.session() as session:
             query = (
                 f"MATCH (n:{label} {{{property_key}: $property_value}}) "
-                f"RETURN id(n) AS node_id"
+                f"RETURN elementId(n) AS node_id"
             )
             result = session.run(query, property_value=property_value)
             record = result.single()
@@ -53,10 +53,8 @@ class GraphDB(BaseGraph):
         with self.driver.session() as session:
             query = f"""
                 MATCH (a), (b)
-                WHERE elementId(a) = $from_node_id 
-                AND elementId(b) = $to_node_id
-                AND NOT (a)-[:{relationship_type}]->(b)
-                CREATE (a)-[r:{relationship_type}]->(b)
+                WHERE elementId(a) = $from_node_id AND elementId(b) = $to_node_id
+                MERGE (a)-[r:{relationship_type}]->(b)
                 RETURN r
             """
             session.run(query, from_node_id=from_node_id, to_node_id=to_node_id)
@@ -97,11 +95,19 @@ if __name__ == "__main__":
             "year": "2020",
         },
     )
-    paper_node_id = graph_db.get_node_id(label="Paper", property_key="title", property_value="Graph Databases 101")
-    graph_db.create_node(label="Author", properties={"name": "John Doe", "field": "Computer Science"})
-    author_node_id = graph_db.get_node_id(label="Author", property_key="name", property_value="John Doe")
+    paper_node_id = graph_db.get_node_id(
+        label="Paper", property_key="title", property_value="Graph Databases 101"
+    )
+    graph_db.create_node(
+        label="Author", properties={"name": "John Doe", "field": "Computer Science"}
+    )
+    author_node_id = graph_db.get_node_id(
+        label="Author", property_key="name", property_value="John Doe"
+    )
     graph_db.create_relationship(
-        from_node_id=author_node_id, to_node_id=paper_node_id, relationship_type="AUTHORED"
+        from_node_id=author_node_id,
+        to_node_id=paper_node_id,
+        relationship_type="AUTHORED",
     )
     results = graph_db.query_graph(
         "MATCH (a:Author)-[:AUTHORED]->(p:Paper) RETURN p.title, a.name"
