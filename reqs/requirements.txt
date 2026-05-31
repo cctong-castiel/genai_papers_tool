@@ -1,0 +1,6 @@
+arxiv==4.0.0
+docling==2.96.0
+neo4j==6.2.0
+openai==2.38.0
+prefect==3.7.2
+python-dotenv==1.2.2

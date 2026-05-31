@@ -3,14 +3,14 @@ version: 2
 pull:
 - prefect.deployments.steps.git_clone:
     repository: https://github.com/cctong-castiel/genai_papers_tool.git
-    branch: feature/CT/preprocessing_ird_pdfs_segments
+    branch: feature/pipelines
     access_token: "{{ $GITHUB_ACCESS_TOKEN }}"
 
 build:
   - prefect.deployments.steps.set_working_directory:
       directory: ./
   - prefect.deployments.steps.run_shell_script:
-      script: pip install -r lib/requirements.txt
+      script: pip install -r reqs/requirements.txt
 
 deployments:
   - name: data_preparation_deployment
@@ -24,6 +24,10 @@ deployments:
     env:
       PREFECT_API_KEY: "${{ secrets.PREFECT_API_KEY }}"
       PREFECT_API_URL: "${{ secrets.PREFECT_API_URL }}"
+      TABLE_NAME: "${{ secrets.TABLE_NAME }}"
+      GRAPH_URI: "${{ secrets.GRAPH_URI }}"
+      GRAPH_USERNAME: "${{ secrets.GRAPH_USERNAME }}"
+      GRAPH_PASSWORD: "${{ secrets.GRAPH_PASSWORD }}"
     parameters: {}
     schedule: null
     tags: []
