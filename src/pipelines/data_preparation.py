@@ -8,7 +8,7 @@ import logging
 from src.core.paper_processor.arxiv_processor import ArxivProcessor
 from src.core.database.sqlite import PaperDatabase
 from src.core.graph.graph_db import GraphDB
-from src.core.initialize.load_env import ENV
+from src.initialize.load_env import ENV
 
 
 dotenv.load_dotenv()

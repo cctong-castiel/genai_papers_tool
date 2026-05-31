@@ -84,7 +84,6 @@ class Environment(ConfigBase):
         Initialize the Environment instance and sets up specific environment variables.
         """
         super().__init__()
-        self.OPENSEARCH_SEARCH_PIPELINE = ("OPENSEARCH_SEARCH_PIPELINE", str)
         self.GRAPH_URI = ("GRAPH_URI", str, Secret.load("graph-uri", _sync=True).get())
         self.GRAPH_USERNAME = ("GRAPH_USERNAME", str, Secret.load("graph-username", _sync=True).get())
         self.GRAPH_PASSWORD = ("GRAPH_PASSWORD", str, Secret.load("graph-password", _sync=True).get())
