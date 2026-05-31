@@ -24,6 +24,7 @@ deployments:
     env:
       PREFECT_API_KEY: "${{ secrets.PREFECT_API_KEY }}"
       PREFECT_API_URL: "${{ secrets.PREFECT_API_URL }}"
+      OPENAI_API_KEY: "${{ secrets.OPENAI_API_KEY }}"
       TABLE_NAME: "${{ secrets.TABLE_NAME }}"
       GRAPH_URI: "${{ secrets.GRAPH_URI }}"
       GRAPH_USERNAME: "${{ secrets.GRAPH_USERNAME }}"

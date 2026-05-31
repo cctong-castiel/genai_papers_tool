@@ -95,3 +95,6 @@ papers.db
 ### tests/output
 tests/output/academic_graph.html
 tests/output/test.json
+
+### scan results
+scan_results/snyk/*
