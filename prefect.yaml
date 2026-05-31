@@ -24,10 +24,10 @@ deployments:
     env:
       PREFECT_API_KEY: "${{ secrets.PREFECT_API_KEY }}"
       PREFECT_API_URL: "${{ secrets.PREFECT_API_URL }}"
-      TABLE_NAME: "${{ secrets.TABLE_NAME }}"
-      GRAPH_URI: "${{ secrets.GRAPH_URI }}"
-      GRAPH_USERNAME: "${{ secrets.GRAPH_USERNAME }}"
-      GRAPH_PASSWORD: "${{ secrets.GRAPH_PASSWORD }}"
+      TABLE_NAME: "{{ $TABLE_NAME }}"
+      GRAPH_URI: "{{ $GRAPH_URI }}"
+      GRAPH_USERNAME: "{{ $GRAPH_USERNAME }}"
+      GRAPH_PASSWORD: "{{ $GRAPH_PASSWORD }}"
     parameters: {}
     schedule: null
     tags: []
