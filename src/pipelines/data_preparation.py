@@ -8,6 +8,7 @@ import logging
 from src.core.paper_processor.arxiv_processor import ArxivProcessor
 from src.core.database.sqlite import PaperDatabase
 from src.core.graph.graph_db import GraphDB
+from src.core.initialize.load_env import ENV
 
 
 dotenv.load_dotenv()
@@ -20,10 +21,10 @@ def prepare_data(paper_type: str = "deep learning", limit: int = 5) -> str:
     logger.info("Preparing data...")
     time.sleep(2)  # Simulate time-consuming task
     
-    table_name = os.getenv("TABLE_NAME")
-    graph_username = os.getenv("GRAPH_USERNAME")
-    graph_password = os.getenv("GRAPH_PASSWORD")
-    graph_uri = os.getenv("GRAPH_URI")
+    table_name = ENV.TABLE_NAME
+    graph_username = ENV.GRAPH_USERNAME
+    graph_password = ENV.GRAPH_PASSWORD
+    graph_uri = ENV.GRAPH_URI
 
     db_manager = PaperDatabase(table_name=table_name)
     graph_db_manager = GraphDB(uri=graph_uri, auth=(graph_username, graph_password))
