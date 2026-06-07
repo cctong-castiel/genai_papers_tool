@@ -1,6 +1,9 @@
 # Use a Python base image
 FROM python:3.12-slim
 
+# Set user
+RUN useradd -m vscode
+
 # Install system dependencies and Node.js
 # We need curl and gnupg to install Node.js, and build-essential for some python packages
 RUN apt-get update && apt-get install -y \
