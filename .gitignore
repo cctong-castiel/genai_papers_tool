@@ -98,3 +98,6 @@ tests/output/test.json
 
 ### scan results
 scan_results/snyk/*
+
+### Others
+.continue
