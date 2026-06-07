@@ -99,5 +99,8 @@ tests/output/test.json
 ### scan results
 scan_results/snyk/*
 
+# dev container
+.devcontainer/
+
 ### Others
 .continue
