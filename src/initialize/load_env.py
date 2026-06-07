@@ -42,7 +42,7 @@ class ConfigBase:
         
         try:
             if cast is bool:
-                return eval(value)
+                return str(value).lower() in ("true", "1", "t", "y", "yes")
             return cast(value)
         except ValueError:
             raise ValueError(f"Environment variable '{key}' cannot be cast to {cast.__name__}.")
