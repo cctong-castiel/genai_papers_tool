@@ -12,8 +12,24 @@ provider "aws" {
     region = "us-east-1"
 }
 
+# Fetch the latest Amazon Linux 2023 AMI
+data "aws_ami" "amazon_linux_2023" {
+  most_recent = true
+  owners      = ["amazon"]
+
+  filter {
+    name   = "name"
+    values = ["al2023-ami-*-x86_64"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+}
+
 resource "aws_instance" "example" {
-    ami = "ami-0478d64d580a0c8e5"
+    ami = data.aws_ami.amazon_linux_2023.id
     instance_type = "t3.micro"
 }
 
