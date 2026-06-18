@@ -3,7 +3,7 @@ version: 2
 pull:
 - prefect.deployments.steps.git_clone:
     repository: https://github.com/cctong-castiel/genai_papers_tool.git
-    branch: feature/pipelines
+    branch: feature/data_preparation_deployment
     access_token: "{{ $GITHUB_ACCESS_TOKEN }}"
 
 build:
@@ -16,19 +16,19 @@ deployments:
   - name: data_preparation_deployment
     entrypoint: ./src/pipelines/data_preparation.py:data_preparation_flow  # Change to your actual flow function if needed
     work_pool:
-      name: genai-papers-tool-pool
+      name: ird-data-pool
       job_variables:
         image: cctongcastiel/genai-papers-tool:0.0.1
-        dockerhub_username: "${{ secrets.DOCKER_USERNAME }}"
-        dockerhub_password: "${{ secrets.DOCKER_PASSWORD }}"
+        dockerhub_username: "{{ $DOCKER_USERNAME }}"
+        dockerhub_password: "{{ $DOCKER_PASSWORD }}"
     env:
-      PREFECT_API_KEY: "${{ secrets.PREFECT_API_KEY }}"
-      PREFECT_API_URL: "${{ secrets.PREFECT_API_URL }}"
-      OPENAI_API_KEY: "${{ secrets.OPENAI_API_KEY }}"
-      TABLE_NAME: "${{ secrets.TABLE_NAME }}"
-      GRAPH_URI: "${{ secrets.GRAPH_URI }}"
-      GRAPH_USERNAME: "${{ secrets.GRAPH_USERNAME }}"
-      GRAPH_PASSWORD: "${{ secrets.GRAPH_PASSWORD }}"
+      PREFECT_API_KEY: "{{ $PREFECT_API_KEY }}"
+      PREFECT_API_URL: "{{ $PREFECT_API_URL }}"
+      OPENAI_API_KEY: "{{ $OPENAI_API_KEY }}"
+      TABLE_NAME: "{{ $TABLE_NAME }}"
+      GRAPH_URI: "{{ $GRAPH_URI }}"
+      GRAPH_USERNAME: "{{ $GRAPH_USERNAME }}"
+      GRAPH_PASSWORD: "{{ $GRAPH_PASSWORD }}"
     parameters: {}
     schedule: null
     tags: []
