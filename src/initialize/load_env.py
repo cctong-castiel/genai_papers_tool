@@ -84,11 +84,17 @@ class Environment(ConfigBase):
         Initialize the Environment instance and sets up specific environment variables.
         """
         super().__init__()
-        self.OPENAI_API_KEY = ("OPENAI_API_KEY", str, Secret.load("openai-api-key", _sync=True).get())
-        self.GRAPH_URI = ("GRAPH_URI", str, Secret.load("graph-uri", _sync=True).get())
-        self.GRAPH_USERNAME = ("GRAPH_USERNAME", str, Secret.load("graph-username", _sync=True).get())
-        self.GRAPH_PASSWORD = ("GRAPH_PASSWORD", str, Secret.load("graph-password", _sync=True).get())
-        self.TABLE_NAME = ("TABLE_NAME", str, Secret.load("table-name", _sync=True).get())
+        # self.OPENAI_API_KEY = ("OPENAI_API_KEY", str, Secret.load("openai-api-key", _sync=True).get())
+        # self.GRAPH_URI = ("GRAPH_URI", str, Secret.load("graph-uri", _sync=True).get())
+        # self.GRAPH_USERNAME = ("GRAPH_USERNAME", str, Secret.load("graph-username", _sync=True).get())
+        # self.GRAPH_PASSWORD = ("GRAPH_PASSWORD", str, Secret.load("graph-password", _sync=True).get())
+        # self.TABLE_NAME = ("TABLE_NAME", str, Secret.load("table-name", _sync=True).get())
+
+        self.OPENAI_API_KEY = ("OPENAI_API_KEY", str)
+        self.GRAPH_URI = ("GRAPH_URI", str)
+        self.GRAPH_USERNAME = ("GRAPH_USERNAME", str)
+        self.GRAPH_PASSWORD = ("GRAPH_PASSWORD", str)
+        self.TABLE_NAME = ("TABLE_NAME", str)
 
 # load environment variables
 ENV = Environment()

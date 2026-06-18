@@ -37,7 +37,9 @@ class PaperDatabase(BasePaperDatabase):
         logger.info(f"Database initialized at {self.db_path}")
 
     def _get_connection(self):
-        return sqlite3.connect(self.db_path)
+        conn = sqlite3.connect(self.db_path, timeout=30)
+        conn.execute("PRAGMA journal_mode=WAL;")
+        return conn
 
     def _create_table(self):
         logger.info(f"Creating table {self.table_name} if it does not exist.")
