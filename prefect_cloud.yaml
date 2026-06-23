@@ -14,7 +14,7 @@ build:
 
 deployments:
   - name: data_preparation_deployment_cloud
-    entrypoint: ./src/pipelines/data_preparation.py:data_preparation_flow
+    entrypoint: src.pipelines.data_preparation:data_preparation_flow  # Changed from ./src/... to module path
     work_pool:
       name: ird-data-pool
       job_variables:
