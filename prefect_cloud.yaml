@@ -21,6 +21,8 @@ deployments:
         image: prefecthq/prefect:3-python3.12
         dockerhub_username: "{{ $DOCKER_USERNAME }}"
         dockerhub_password: "{{ $DOCKER_PASSWORD }}"
+        env:
+          PYTHONPATH: "/app"
     env:
       PREFECT_API_KEY: "{{ $PREFECT_API_KEY }}"
       OPENAI_API_KEY: "{{ $OPENAI_API_KEY }}"

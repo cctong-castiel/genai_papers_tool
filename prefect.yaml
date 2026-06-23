@@ -14,13 +14,15 @@ build:
 
 deployments:
   - name: data_preparation_deployment
-    entrypoint: src.pipelines.data_preparation:data_preparation_flow  # Changed from ./src/... to module path
+    entrypoint: src.pipelines.data_preparation:data_preparation_flow
     work_pool:
       name: ird-data-pool
       job_variables:
         image: cctongcastiel/genai-papers-tool:0.0.1
         dockerhub_username: "{{ $DOCKER_USERNAME }}"
         dockerhub_password: "{{ $DOCKER_PASSWORD }}"
+        env:
+          PYTHONPATH: "/app"
     env:
       PREFECT_API_KEY: "{{ $PREFECT_API_KEY }}"
       PREFECT_API_URL: "{{ $PREFECT_API_URL }}"
