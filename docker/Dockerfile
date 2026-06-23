@@ -1,8 +1,9 @@
-FROM python:3.12-slim
+# Use the official image as the base
+FROM prefecthq/prefect:3-python3.12
+
 WORKDIR /app
 COPY . /app
 
-RUN pip install --upgrade pip
-RUN rm -rf ~/.wdm/drivers
-RUN pip install uv
-RUN uv pip install --system -r reqs/requirements.txt
+# Install your specific requirements
+RUN uv pip install --no-cache-dir -r reqs/requirements.txt
+# RUN uv pip install --system -r reqs/requirements.txt
