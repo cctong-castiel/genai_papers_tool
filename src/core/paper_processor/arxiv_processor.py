@@ -112,7 +112,9 @@ class ArxivProcessor:
         :return (list): A list of dictionaries containing paper metadata.
         """
         metadata_list = []
-        for index, result in enumerate(self.client.results(search)):
+        search_results = list(self.client.results(search))
+        print(f"Fetched {len(search_results)} results. Generating metadata...")
+        for index, result in enumerate(search_results):
 
             print(f"result {index}\n")
 

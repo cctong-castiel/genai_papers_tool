@@ -22,6 +22,7 @@ services:
 
   n8n:
     image: docker.n8n.io/n8nio/n8n
+    container_name: n8n
     restart: always
     ports:
       - "127.0.0.1:5678:5678"
@@ -41,6 +42,7 @@ services:
       - traefik.http.middlewares.n8n.headers.STSPreload=true
       - traefik.http.routers.n8n.middlewares=n8n@docker
     environment:
+      - N8N_PYTHON_LIBRARIES=arxiv,neo4j,openai,python-dotenv # Tell n8n to allow these libs
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
       - N8N_HOST=${SUBDOMAIN}.${DOMAIN_NAME}
       - N8N_PORT=5678
@@ -53,6 +55,8 @@ services:
     volumes:
       - n8n_data:/home/node/.n8n
       - ./local-files:/files
+      - .:/home/node/n8n-scripts
+      - ../src:/home/node/src
 
 volumes:
   n8n_data:

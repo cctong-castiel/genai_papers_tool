@@ -37,7 +37,6 @@ def prepare_data(paper_type: str = "deep learning", limit: int = 5) -> str:
     logger.info("Fetching papers from Arxiv...")
     search_results = processor.fetch_paper(paper_type, arxiv.SortCriterion.Relevance, limit=limit)
     
-    logger.info(f"Fetched {len(search_results)} results. Generating metadata...")
     metadata = processor.generate_metadata(search_results)
 
     for index, paper in enumerate(metadata):
