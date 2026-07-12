@@ -11,33 +11,15 @@ pip install uv
 uv pip install -r requirements.txt
 ```
 
-## Run prefect deployment
-
+## Run n8n pipeline
+- Run n8n resources using docker
 ```
-prefect server start
+cd n8n-compose
+docker compose up -d -build
 ```
-
 ```
-prefect worker start --pool "genai-papers-tool-pool"
-```
-
-```
-prefect deploy --prefect-file prefect.yaml
+docker compose down
 ```
 
-```
-prefect deployment run 'genai_paper_data_preparation_flow/data_preparation_deployment'
-```
-
-### code scans
-
-- Snyk Code Scan
-
-```
-snyk auth
-```
-
-```
-snyk code test --json-file-output=scan_results/sn
-yk/snyk_results.json
-```
+- UI for n8n
+![1783859013268](assets/imgs/n8n_ui.png)

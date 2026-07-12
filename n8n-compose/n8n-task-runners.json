@@ -1,0 +1,24 @@
+{
+  "task-runners": [
+    {
+      "runner-type": "python",
+      "health-check-server-port": "5682",
+      "env-overrides": {
+        "N8N_RUNNERS_STDLIB_ALLOW": "*",
+        "N8N_RUNNERS_EXTERNAL_ALLOW": "*",
+        "N8N_RUNNERS_TASK_BROKER_URI": "http://n8n:5679",
+        "N8N_RUNNERS_AUTH_TOKEN": "aB9xL2pQ5rV8mZ1kN4cT7jY3wF6hD0gE"
+      }
+    },  
+    {
+      "runner-type": "javascript",
+      "health-check-server-port": "5681",
+      "env-overrides": {
+        "N8N_RUNNERS_STDLIB_ALLOW": "*",
+        "N8N_RUNNERS_EXTERNAL_ALLOW": "*",
+        "N8N_RUNNERS_TASK_BROKER_URI": "http://n8n:5679",
+        "N8N_RUNNERS_AUTH_TOKEN": "aB9xL2pQ5rV8mZ1kN4cT7jY3wF6hD0gE"
+      }
+    }
+  ]
+}   

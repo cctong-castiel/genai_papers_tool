@@ -148,7 +148,9 @@ services:
 
   # --- OFFICIAL PYTHON RUNNER SERVICE ---
   n8n-runner:
-    image: n8nio/runners:latest # <-- OFFICIAL image containing Python
+    build:
+      context: ..
+      dockerfile: ./n8n-compose/Dockerfile.runner
     container_name: n8n-runner
     restart: always
     environment:
@@ -156,6 +158,7 @@ services:
       - N8N_RUNNERS_AUTH_TOKEN=aB9xL2pQ5rV8mZ1kN4cT7jY3wF6hD0gE
       # Allow external modules to be imported in the Python node
       - N8N_RUNNERS_EXTERNAL_ALLOW=*
+      - N*N_RUNNERS_STDLIB_ALLOW=*
     depends_on:
       - n8n
 
