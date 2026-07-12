@@ -2,7 +2,7 @@ import sqlite3
 import logging
 from datetime import datetime
 
-from src.core.database.base import BasePaperDatabase
+from genai_papers_tool.core.database.base import BasePaperDatabase
 
 
 logger = logging.getLogger(__name__)

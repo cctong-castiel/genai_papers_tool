@@ -2,8 +2,8 @@ from datetime import datetime
 import arxiv
 import logging
 
-from src.core.database.sqlite import PaperDatabase
-from src.core.graph.graph_db import GraphDB
+from genai_papers_tool.core.database.sqlite import PaperDatabase
+from genai_papers_tool.core.graph.graph_db import GraphDB
 
 
 logger = logging.getLogger(__name__)

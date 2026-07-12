@@ -5,7 +5,7 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from src.core.llm.base import BaseLLM
+from genai_papers_tool.core.llm.base import BaseLLM
 
 
 logger = logging.getLogger(__name__)

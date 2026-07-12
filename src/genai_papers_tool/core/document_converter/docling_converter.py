@@ -1,6 +1,6 @@
 from docling.document_converter import DocumentConverter
 
-from src.core.document_converter.base import BaseDocumentConverter
+from genai_papers_tool.core.document_converter.base import BaseDocumentConverter
 
 
 class DoclingConverter(BaseDocumentConverter):

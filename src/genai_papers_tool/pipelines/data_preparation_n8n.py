@@ -9,10 +9,10 @@ import sys
 # we ensure the src directory is in the python path.
 sys.path.append(os.path.join(os.path.dirname(__file__), '..', '..'))
 
-from src.core.paper_processor.arxiv_processor import ArxivProcessor
-from src.core.database.sqlite import PaperDatabase
-from src.core.graph.graph_db import GraphDB
-from src.initialize.load_env import ENV
+from genai_papers_tool.core.paper_processor.arxiv_processor import ArxivProcessor
+from genai_papers_tool.core.database.sqlite import PaperDatabase
+from genai_papers_tool.core.graph.graph_db import GraphDB
+from genai_papers_tool.initialize.load_env import ENV
 
 # Load environment variables
 dotenv.load_dotenv()

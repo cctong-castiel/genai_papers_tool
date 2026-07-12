@@ -1,6 +1,6 @@
 import logging
 
-from src.core.graph.base import BaseGraph
+from genai_papers_tool.core.graph.base import BaseGraph
 
 
 logger = logging.getLogger(__name__)
