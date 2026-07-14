@@ -2,17 +2,56 @@
   "task-runners": [
     {
       "runner-type": "python",
+      "workdir": "/home/runner",
+      "command": "/usr/local/bin/python3",
+      "args": [
+        "/opt/runners/task-runner-python/start.py"
+      ],
       "health-check-server-port": "5682",
+      "allowed-env": [
+        "PATH",
+        "GENERIC_TIMEZONE",
+        "N8N_RUNNERS_AUTO_SHUTDOWN_TIMEOUT",
+        "N8N_RUNNERS_TASK_TIMEOUT",
+        "N8N_RUNNERS_MAX_CONCURRENCY",
+        "N8N_SENTRY_DSN",
+        "N8N_VERSION",
+        "ENVIRONMENT",
+        "DEPLOYMENT_NAME",
+        "HOME",
+        "PYTHONPATH"
+      ],
       "env-overrides": {
         "N8N_RUNNERS_STDLIB_ALLOW": "*",
         "N8N_RUNNERS_EXTERNAL_ALLOW": "*",
         "N8N_RUNNERS_TASK_BROKER_URI": "http://n8n:5679",
         "N8N_RUNNERS_AUTH_TOKEN": "aB9xL2pQ5rV8mZ1kN4cT7jY3wF6hD0gE"
       }
-    },  
+    },
     {
       "runner-type": "javascript",
+      "workdir": "/home/runner",
+      "command": "/usr/local/bin/node",
+      "args": [
+        "--disallow-code-generation-from-strings",
+        "--disable-proto=delete",
+        "/opt/runners/task-runner-javascript/dist/start.js"
+      ],
       "health-check-server-port": "5681",
+      "allowed-env": [
+        "PATH",
+        "GENERIC_TIMEZONE",
+        "NODE_OPTIONS",
+        "NODE_PATH",
+        "N8N_RUNNERS_AUTO_SHUTDOWN_TIMEOUT",
+        "N8N_RUNNERS_TASK_TIMEOUT",
+        "N8N_RUNNERS_MAX_CONCURRENCY",
+        "N8N_SENTRY_DSN",
+        "N8N_VERSION",
+        "ENVIRONMENT",
+        "DEPLOYMENT_NAME",
+        "HOME"
+      ],
       "env-overrides": {
         "N8N_RUNNERS_STDLIB_ALLOW": "*",
         "N8N_RUNNERS_EXTERNAL_ALLOW": "*",
@@ -21,4 +60,4 @@
       }
     }
   ]
-}   
+}
