@@ -3,13 +3,18 @@
     {
       "runner-type": "python",
       "workdir": "/home/runner",
-      "command": "/usr/local/bin/python3",
+      "command": "/opt/runners/task-runner-python/.venv/bin/python",
       "args": [
-        "/opt/runners/task-runner-python/start.py"
+        "-B",
+        "-X",
+        "disable_remote_debug",
+        "-m",
+        "src.main"
       ],
       "health-check-server-port": "5682",
       "allowed-env": [
         "PATH",
+        "N8N_RUNNERS_LAUNCHER_LOG_LEVEL",
         "GENERIC_TIMEZONE",
         "N8N_RUNNERS_AUTO_SHUTDOWN_TIMEOUT",
         "N8N_RUNNERS_TASK_TIMEOUT",
@@ -19,9 +24,25 @@
         "ENVIRONMENT",
         "DEPLOYMENT_NAME",
         "HOME",
-        "PYTHONPATH"
+        "PYTHONPATH",
+        "OPENAI_API_KEY",
+        "AWS_ACCESS_KEY_TERRAFORM",
+        "AWS_SECRET_ACCESS_KEY_TERRAFORM",
+        "AWS_REGION_TERRAFORM",
+        "TABLE_NAME",
+        "DOCKER_USERNAME",
+        "DOCKER_PASSWORD",
+        "GRAPH_USERNAME",
+        "GRAPH_PASSWORD",
+        "GRAPH_URL",
+        "GITHUB_ACCESS_TOKEN",
+        "N8N_EMAIL",
+        "N8N_FIRST_NAME",
+        "N8N_LAST_NAME",
+        "N8N_PASSWORD"
       ],
       "env-overrides": {
+        "PYTHONPATH": "/opt/runners/task-runner-python",
         "N8N_RUNNERS_STDLIB_ALLOW": "*",
         "N8N_RUNNERS_EXTERNAL_ALLOW": "*",
         "N8N_RUNNERS_TASK_BROKER_URI": "http://n8n:5679",
@@ -50,7 +71,22 @@
         "N8N_VERSION",
         "ENVIRONMENT",
         "DEPLOYMENT_NAME",
-        "HOME"
+        "HOME",
+        "OPENAI_API_KEY",
+        "AWS_ACCESS_KEY_TERRAFORM",
+        "AWS_SECRET_ACCESS_KEY_TERRAFORM",
+        "AWS_REGION_TERRAFORM",
+        "TABLE_NAME",
+        "DOCKER_USERNAME",
+        "DOCKER_PASSWORD",
+        "GRAPH_USERNAME",
+        "GRAPH_PASSWORD",
+        "GRAPH_URL",
+        "GITHUB_ACCESS_TOKEN",
+        "N8N_EMAIL",
+        "N8N_FIRST_NAME",
+        "N8N_LAST_NAME",
+        "N8N_PASSWORD"
       ],
       "env-overrides": {
         "N8N_RUNNERS_STDLIB_ALLOW": "*",

@@ -18,18 +18,21 @@ RUN apk add --update --no-cache python3 py3-pip build-base libmagic gcc g++ musl
 RUN python3 -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
-# Install Python requirements into the venv
-COPY reqs/requirements.txt /tmp/requirements.txt
-RUN pip install --no-cache-dir -r /tmp/requirements.txt && rm /tmp/requirements.txt
-
 # Copy your custom security policy to override the default restrictions
 COPY n8n-compose/n8n-task-runners.json /etc/n8n-task-runners.json
 COPY pyproject.toml /home/node/pyproject.toml
 COPY src/genai_papers_tool /home/node/src/genai_papers_tool
 
-# Install the project as an editable module into the venv
+# Install Python requirements into the venv
+COPY reqs/requirements.txt /tmp/requirements.txt
 WORKDIR /opt/runners/task-runner-python
-RUN pip install -e .
+RUN cd /opt/runners/task-runner-python && \
+    uv pip install -r /tmp/requirements.txt && \
+    rm /tmp/requirements.txt
+
+# Install the project as an editable module into the venv
+RUN cd /home/node && \
+    uv pip install --python /opt/runners/task-runner-python/.venv/bin/python -e .
 
 # Always switch back to the non-root 'node' user for security purposes
 USER runner
