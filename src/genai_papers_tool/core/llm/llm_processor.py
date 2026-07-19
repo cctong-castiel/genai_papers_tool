@@ -7,6 +7,7 @@ from openai import OpenAI
 
 from genai_papers_tool.core.llm.base import BaseLLM
 
+load_dotenv(override=True)
 
 logger = logging.getLogger(__name__)
 

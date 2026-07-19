@@ -1,85 +1,3 @@
-# services:
-#   traefik:
-#     image: "traefik"
-#     restart: always
-#     command:
-#       - "--api.insecure=true"
-#       - "--providers.docker=true"
-#       - "--providers.docker.exposedbydefault=false"
-#       - "--entrypoints.web.address=:80"
-#       - "--entrypoints.web.http.redirections.entryPoint.to=websecure"
-#       - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
-#       - "--entrypoints.websecure.address=:443"
-#       - "--certificatesresolvers.mytlschallenge.acme.tlschallenge=true"
-#       - "--certificatesresolvers.mytlschallenge.acme.email=${SSL_EMAIL}"
-#       - "--certificatesresolvers.mytlschallenge.acme.storage=/letsencrypt/acme.json"
-#     ports:
-#       - "80:80"
-#       - "443:443"
-#     volumes:
-#       - traefik_data:/letsencrypt
-#       - /var/run/docker.sock:/var/run/docker.sock:ro
-
-#   n8n:
-#     build:
-#       context: ..
-#       dockerfile: ./n8n-compose/Dockerfile
-#     container_name: n8n
-#     restart: always
-#     ports:
-#       - "127.0.0.1:5678:5678"
-#     labels:
-#       - traefik.enable=true
-#       - traefik.http.routers.n8n.rule=Host(`${SUBDOMAIN}.${DOMAIN_NAME}`)
-#       - traefik.http.routers.n8n.tls=true
-#       - traefik.http.routers.n8n.entrypoints=web,websecure
-#       - traefik.http.routers.n8n.tls.certresolver=mytlschallenge
-#       - traefik.http.middlewares.n8n.headers.SSLRedirect=true
-#       - traefik.http.middlewares.n8n.headers.STSSeconds=315360000
-#       - traefik.http.middlewares.n8n.headers.browserXSSFilter=true
-#       - traefik.http.middlewares.n8n.headers.contentTypeNosniff=true
-#       - traefik.http.middlewares.n8n.headers.forceSTSHeader=true
-#       - traefik.http.middlewares.n8n.headers.SSLHost=${DOMAIN_NAME}
-#       - traefik.http.middlewares.n8n.headers.STSIncludeSubdomains=true
-#       - traefik.http.middlewares.n8n.headers.STSPreload=true
-#       - traefik.http.routers.n8n.middlewares=n8n@docker
-#     environment:
-#       - N8N_PYTHON_EXECUTABLE=/opt/venv/bin/python3
-#       - N8N_PYTHON_LIBRARIES=arxiv,neo4j,openai,python-dotenv # Tell n8n to allow these libs
-#       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
-#       - N8N_HOST=${SUBDOMAIN}.${DOMAIN_NAME}
-#       - N8N_PORT=5678
-#       - N8N_PROTOCOL=https  
-#       - NODE_ENV=production
-#       - WEBHOOK_URL=https://${SUBDOMAIN}.${DOMAIN_NAME}/
-#       - GENERIC_TIMEZONE=${GENERIC_TIMEZONE}
-#       - TZ=${GENERIC_TIMEZONE}
-#       - N8N_RESTRICT_FILE_ACCESS_TO=/files
-#       - N8N_RUNNERS_ENABLED=true
-#       - N8N_RUNNERS_MODE=external
-#       - N8N_RUNNERS_BROKER_LISTEN_ADDRESS=0.0.0.0
-#       - N8N_RUNNERS_AUTH_TOKEN=aB9xL2pQ5rV8mZ1kN4cT7jY3wF6hD0gE
-#     volumes:
-#       - n8n_data:/home/node/.n8n
-#       - ./local-files:/files
-#       - .:/home/node/n8n-scripts
-#       - ../src:/home/node/src
-#       - ../papers.db:/home/node/papers.db
-
-#   n8n-runner:
-#     image: n8nio/runners:latest
-#     container_name: n8n-runner
-#     restart: always
-#     environment:
-#       - N8N_RUNNERS_TASK_BROKER_URI=http://n8n:5679 
-#       - N8N_RUNNERS_AUTH_TOKEN=aB9xL2pQ5rV8mZ1kN4cT7jY3wF6hD0gE # MUST match the token in the n8n service
-#     depends_on:
-#       - n8n
-
-# volumes:
-#   n8n_data:
-#   traefik_data:
-
 services:
   traefik:
     image: "traefik"
@@ -153,12 +71,18 @@ services:
       dockerfile: ./n8n-compose/Dockerfile.runner
     container_name: n8n-runner
     restart: always
+    env_file:
+      - .env
     environment:
       - N8N_RUNNERS_TASK_BROKER_URI=http://n8n:5679 
       - N8N_RUNNERS_AUTH_TOKEN=aB9xL2pQ5rV8mZ1kN4cT7jY3wF6hD0gE
       # Allow external modules to be imported in the Python node
       - N8N_RUNNERS_EXTERNAL_ALLOW=*
-      - N*N_RUNNERS_STDLIB_ALLOW=*
+      - N8N_RUNNERS_STDLIB_ALLOW=*
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - GRAPH_USERNAME=${GRAPH_USERNAME}
+      - GRAPH_PASSWORD=${GRAPH_PASSWORD}
+      - GRAPH_URI=${GRAPH_URI}
     depends_on:
       - n8n
 
