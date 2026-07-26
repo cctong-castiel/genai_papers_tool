@@ -10,7 +10,11 @@ dependencies = [
     "arxiv==4.0.0",
     "docling-slim",
     "neo4j==6.2.0",
-    "openai==2.38.0",
+    "openai>=2.38.0,<3",
     "python-dotenv==1.2.2",
     "google-scholar-search-mcp==1.1.2",
+    "langchain==1.3.14",
+    "langchain-neo4j==0.10.0",
+    "langchain-openai==1.4.1",
+    "langfuse==4.14.1",
 ]
