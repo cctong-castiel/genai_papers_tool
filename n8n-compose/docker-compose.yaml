@@ -57,6 +57,7 @@ services:
       - GENERIC_TIMEZONE=${GENERIC_TIMEZONE}
       - TZ=${GENERIC_TIMEZONE}
       - N8N_RESTRICT_FILE_ACCESS_TO=/files
+      - N8N_RUNNERS_TASK_TIMEOUT=900
     volumes:
       - n8n_data:/home/node/.n8n
       - ./local-files:/files
@@ -74,15 +75,20 @@ services:
     env_file:
       - .env
     environment:
+      - PYTHONPATH=/opt/runners/task-runner-python
+      - N8N_RUNNERS_TASK_TIMEOUT=900
       - N8N_RUNNERS_TASK_BROKER_URI=http://n8n:5679 
       - N8N_RUNNERS_AUTH_TOKEN=aB9xL2pQ5rV8mZ1kN4cT7jY3wF6hD0gE
       # Allow external modules to be imported in the Python node
       - N8N_RUNNERS_EXTERNAL_ALLOW=*
       - N8N_RUNNERS_STDLIB_ALLOW=*
       - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - TABLE_NAME=${TABLE_NAME}
       - GRAPH_USERNAME=${GRAPH_USERNAME}
       - GRAPH_PASSWORD=${GRAPH_PASSWORD}
       - GRAPH_URI=${GRAPH_URI}
+    volumes:
+      - ./n8n-task-runners.json:/etc/n8n-task-runners.json
     depends_on:
       - n8n
 

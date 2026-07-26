@@ -34,7 +34,7 @@
         "DOCKER_PASSWORD",
         "GRAPH_USERNAME",
         "GRAPH_PASSWORD",
-        "GRAPH_URL",
+        "GRAPH_URI",
         "GITHUB_ACCESS_TOKEN",
         "N8N_EMAIL",
         "N8N_FIRST_NAME",
@@ -43,6 +43,7 @@
       ],
       "env-overrides": {
         "PYTHONPATH": "/opt/runners/task-runner-python",
+        "N8N_BLOCK_RUNNER_ENV_ACCESS": "false",
         "N8N_RUNNERS_STDLIB_ALLOW": "*",
         "N8N_RUNNERS_EXTERNAL_ALLOW": "*",
         "N8N_RUNNERS_TASK_BROKER_URI": "http://n8n:5679",
@@ -81,7 +82,7 @@
         "DOCKER_PASSWORD",
         "GRAPH_USERNAME",
         "GRAPH_PASSWORD",
-        "GRAPH_URL",
+        "GRAPH_URI",
         "GITHUB_ACCESS_TOKEN",
         "N8N_EMAIL",
         "N8N_FIRST_NAME",
@@ -89,6 +90,8 @@
         "N8N_PASSWORD"
       ],
       "env-overrides": {
+        "PYTHONPATH": "/opt/runners/task-runner-python",
+        "N8N_BLOCK_RUNNER_ENV_ACCESS": "false",
         "N8N_RUNNERS_STDLIB_ALLOW": "*",
         "N8N_RUNNERS_EXTERNAL_ALLOW": "*",
         "N8N_RUNNERS_TASK_BROKER_URI": "http://n8n:5679",
