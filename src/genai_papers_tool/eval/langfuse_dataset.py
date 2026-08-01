@@ -1,7 +1,6 @@
-import os
 import json
 import logging
-from langfuse import create_dataset, create_dataset_item, get_dataset
+from langfuse import Langfuse 
 import dotenv
 
 
@@ -9,6 +8,8 @@ logger = logging.getLogger(__name__)
 
 # Load environment variables
 dotenv.load_dotenv()
+
+langfuse = Langfuse()
 
 def create_langfuse_dataset(data_path: str,dataset_name: str, description: str, metadata: dict):
     """
@@ -29,17 +30,17 @@ def create_langfuse_dataset(data_path: str,dataset_name: str, description: str, 
     # create langfuse dataset
     logger.info(f"Creating dataset '{dataset_name}' with description '{description}' and metadata '{metadata}'")
     try:
-        create_dataset(name=dataset_name)
+        langfuse.create_dataset(name=dataset_name)
     except Exception as e:
         logger.error(f"Error creating dataset: {e}")
 
     # add items to the dataset
     for item in data:
         try:
-            create_dataset_item(
+            langfuse.create_dataset_item(
                 dataset_name=dataset_name,
                 input=item['question'],
-                output=item['answer'],
+                expected_output=item['answer'],
                 metadata=metadata
             )
         except Exception as e:
@@ -56,9 +57,20 @@ def get_langfuse_dataset(dataset_name: str):
     :return: The retrieved dataset object.
     """
     try:
-        dataset = get_dataset(name=dataset_name)
+        dataset = langfuse.get_dataset(name=dataset_name)
         logger.info(f"Dataset '{dataset_name}' retrieved successfully.")
         return dataset
     except Exception as e:
         logger.error(f"Error retrieving dataset '{dataset_name}': {e}")
         return None
+
+
+if __name__ == "__main__":
+    # Example usage
+    data_path = "/Users/tongcc/dev/projects/genai_papers_tool/data/langfuse_eval_dataset.json"
+    dataset_name = "arxiv_dataset"
+    description = "This is an arxiv academic papers dataset."
+    metadata = {"source": "arxiv", "type": "academic_papers"}
+
+    create_langfuse_dataset(data_path, dataset_name, description, metadata)
+    dataset = get_langfuse_dataset(dataset_name)
