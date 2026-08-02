@@ -1,4 +1,5 @@
 from typing import Any
+from pydantic import BaseModel
 import logging
 import os
 
@@ -27,11 +28,12 @@ class OpenAIProcessor(BaseLLM):
         self.client = OpenAI(base_url=base_url, api_key=resolved_key)
 
     @observe(name="complete-chat", capture_input=False, capture_output=False)
-    def chat_completion(self, prompts: str) -> Any:
+    def chat_completion(self, prompts: str, response_format: BaseModel | None = None) -> Any:
         """
         Process a prompt using the LLM model and return the generated response.
 
         :param prompts: The input prompt to be processed.
+        :param response_format: The format to which the response should be structured.
         :return: The generated response from the LLM model.
         """
         langfuse = get_client()
@@ -44,13 +46,14 @@ class OpenAIProcessor(BaseLLM):
             metadata={"feature": "chat-completion", "model": self.model_name},
             environment=os.getenv("LANGFUSE_TRACING_ENVIRONMENT", "development"),
         ):
-            response = self.client.chat.completions.create(
+            response = self.client.chat.completions.parse(
                 model=self.model_name,
                 messages=[
                     {"role": "system", "content": "You are a helpful assistant."},
                     {"role": "user", "content": prompts},
                 ],
                 name="ollama-chat-completion",
+                response_format=response_format,
             )
 
         content = response.choices[0].message.content if response.choices else None
