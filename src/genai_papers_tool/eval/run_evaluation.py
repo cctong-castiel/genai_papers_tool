@@ -45,19 +45,20 @@ def run_prompt_experiment(dataset_name: str, prompt_name: str, prompt_version: i
     tz_utc_plus_8 = timezone(timedelta(hours=8))
     run_name = f"{dataset_name}_{prompt_name}_v{prompt_version}_{datetime.now(tz=tz_utc_plus_8).strftime('%Y-%m-%d_%H-%M-%S')}"
 
-    # Iterate through each item in the dataset and run the prompt
-    for index, item in enumerate(dataset.items):
+    # Set attributes for the current observation
+    with propagate_attributes(
+        session_id=f"prompt_experiment_{run_name}",
+        tags=["prompt-experiment"],
+        metadata={"dataset": dataset_name, "prompt": prompt_name, "version": prompt_version},
+    ):
+        # Iterate through each item in the dataset and run the prompt
+        for index, item in enumerate(dataset.items):
 
-        # Fetch the prompt from Langfuse
-        prompt_object = langfuse_client.get_prompt(name=prompt_name, version=prompt_version)
-        langfuse_prompt = prompt_object.compile(question=item.input)
+            logger.info(f"Running prompt for dataset item {item.id} (Index: {index}). Input: {item.input}")
 
-        # Set attributes for the current observation
-        with propagate_attributes(
-            session_id=f"prompt_experiment_{run_name}",
-            tags=["prompt-experiment"],
-            metadata={"dataset": dataset_name, "prompt": prompt_name, "version": prompt_version},
-        ):
+            # Fetch the prompt from Langfuse
+            prompt_object = langfuse_client.get_prompt(name=prompt_name, version=prompt_version)
+            langfuse_prompt = prompt_object.compile(question=item.input)
             
             # Run the prompt with the input from the dataset item
             completion = openai_client.chat_completion(prompts=langfuse_prompt, response_format=GraphQueryResponse)
