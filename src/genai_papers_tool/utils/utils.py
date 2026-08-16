@@ -1,3 +1,4 @@
+import hashlib
 import re
 from collections import Counter
 from math import sqrt
@@ -51,3 +52,9 @@ def _cosine_similarity_cypher(query_a: str, query_b: str) -> float:
         return 0.0
 
     return dot_product / (magnitude_a * magnitude_b)
+
+
+def get_item_id(dataset_name: str, question: str) -> str:
+    """Generate a unique item ID based on the dataset name and question."""
+    unique_string = f"{dataset_name}:{question}"
+    return hashlib.sha256(unique_string.encode("utf-8")).hexdigest()

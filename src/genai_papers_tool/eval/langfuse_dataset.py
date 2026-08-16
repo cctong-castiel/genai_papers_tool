@@ -1,23 +1,27 @@
 import json
 import logging
+import argparse
 from langfuse import Langfuse 
 import dotenv
 
+from genai_papers_tool.utils.utils import get_item_id
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 
 logger = logging.getLogger(__name__)
+
 
 # Load environment variables
 dotenv.load_dotenv()
 
 langfuse = Langfuse()
 
-def create_langfuse_dataset(data_path: str,dataset_name: str, description: str, metadata: dict):
+def create_langfuse_dataset(data_path: str, dataset_name: str, metadata: dict):
     """
     Create a dataset in Langfuse with the provided name, description, and metadata.
 
     :param data_path: Path to the JSON file containing the dataset.
     :param dataset_name: Name of the dataset to be created.
-    :param description: Description of the dataset.
     :param metadata: Additional metadata for the dataset.
     :return: The created dataset object.
     """
@@ -28,7 +32,7 @@ def create_langfuse_dataset(data_path: str,dataset_name: str, description: str, 
         data = json.load(f)
 
     # create langfuse dataset
-    logger.info(f"Creating dataset '{dataset_name}' with description '{description}' and metadata '{metadata}'")
+    logger.info(f"Creating dataset '{dataset_name}' with metadata '{metadata}'")
     try:
         langfuse.create_dataset(name=dataset_name)
     except Exception as e:
@@ -37,10 +41,15 @@ def create_langfuse_dataset(data_path: str,dataset_name: str, description: str, 
     # add items to the dataset
     for item in data:
         try:
+            item_id = get_item_id(dataset_name, item['question'])
+
+            answer = item.get('answer', None)
+
             langfuse.create_dataset_item(
+                id=item_id,
                 dataset_name=dataset_name,
                 input=item['question'],
-                expected_output=item['answer'],
+                expected_output=answer,
                 metadata=metadata
             )
         except Exception as e:
@@ -66,11 +75,18 @@ def get_langfuse_dataset(dataset_name: str):
 
 
 if __name__ == "__main__":
-    # Example usage
-    data_path = "/Users/tongcc/dev/projects/genai_papers_tool/data/langfuse_eval_dataset.json"
-    dataset_name = "arxiv_dataset"
-    description = "This is an arxiv academic papers dataset."
-    metadata = {"source": "arxiv", "type": "academic_papers"}
+    parser = argparse.ArgumentParser(description="Run a prompt experiment using Langfuse.")
+    parser.add_argument("--filename", type=str, required=True, help="Name of the JSON file containing the dataset (without .json extension).")
+    parser.add_argument("--dataset_name", type=str, required=True, help="Name of the dataset to use for the experiment.", default="arxiv_dataset")
+    parser.add_argument("--source", type=str, required=False, help="Name of the source.", default="arxiv")
+    parser.add_argument("--type", type=str, required=False, help="Type of the dataset source.", default="academic_papers")
 
-    create_langfuse_dataset(data_path, dataset_name, description, metadata)
-    dataset = get_langfuse_dataset(dataset_name)
+    args = parser.parse_args()
+
+    # Example usage
+    filename = args.filename
+    data_path = f"/Users/tongcc/dev/projects/genai_papers_tool/data/{filename}.json"
+    dataset_name = args.dataset_name
+    metadata = {"source": args.source, "type": args.type}
+
+    create_langfuse_dataset(data_path, dataset_name, metadata)

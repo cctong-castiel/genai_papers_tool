@@ -2,21 +2,17 @@ import os
 import json
 import logging
 import argparse
-from pydantic import BaseModel
 from langfuse import get_client, observe, propagate_attributes, Langfuse
 from datetime import datetime, timezone, timedelta
 
 from genai_papers_tool.core.llm.llm_processor import OpenAIProcessor
 from genai_papers_tool.utils.utils import _cosine_similarity_cypher
+from genai_papers_tool.eval.schemas.schema import GraphQueryResponse
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 
 logger = logging.getLogger(__name__)
 
-
-# Pydantic object
-class GraphQueryResponse(BaseModel):
-    query: str
 
 # Initialize clients
 langfuse_client = get_client()
@@ -108,9 +104,9 @@ def run_prompt_experiment(dataset_name: str, prompt_name: str, prompt_version: i
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run a prompt experiment using Langfuse.")
-    parser.add_argument("--dataset_name", type=str, required=True, help="Name of the dataset to use for the experiment.")
-    parser.add_argument("--prompt_name", type=str, required=True, help="Name of the prompt to use for the experiment.")
-    parser.add_argument("--prompt_version", type=int, required=True, help="Version of the prompt to use for the experiment.")
+    parser.add_argument("--dataset_name", type=str, required=True, help="Name of the dataset to use for the experiment.", default="arxiv_dataset")
+    parser.add_argument("--prompt_name", type=str, required=True, help="Name of the prompt to use for the experiment.", default="graph_qa_prompt")
+    parser.add_argument("--prompt_version", type=int, required=True, help="Version of the prompt to use for the experiment.", default=2)
 
     args = parser.parse_args()
 
