@@ -104,3 +104,4 @@ scan_results/snyk/*
 
 ### Others
 .continue
+.coverage
