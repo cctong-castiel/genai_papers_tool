@@ -18,3 +18,13 @@ dependencies = [
     "langchain-openai==1.4.1",
     "langfuse==4.14.1",
 ]
+
+[tool.coverage.report]
+exclude_lines = [
+    # Have to re-enable the standard pragma
+    "pragma: no cover",
+    
+    # Ignore main blocks
+    "if __name__ == .__main__.:",
+    "if __name__ == '__main__':",
+]

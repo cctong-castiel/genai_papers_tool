@@ -97,3 +97,36 @@ def test_save_to_graph_db(processor, mock_graph_db):
     
     # Check if get_node_id was called for the paper
     mock_graph_db.get_node_id.assert_any_call(label="Paper", property_key="title", property_value="Test Paper")
+
+
+def test_generate_metadata_processes_new_paper(processor, mock_db, mock_graph_db):
+    author_1 = MagicMock()
+    author_1.name = "Alice Smith"
+    author_2 = MagicMock()
+    author_2.name = "Bob Jones"
+
+    mock_paper = MagicMock()
+    mock_paper.entry_id = "http://arxiv.org/abs/2401.00001v1"
+    mock_paper.title = "Graph Neural Networks"
+    mock_paper.authors = [author_1, author_2]
+    mock_paper.updated = datetime(2024, 1, 2, 12, 0, 0)
+    mock_paper.published = datetime(2024, 1, 1, 12, 0, 0)
+    mock_paper.summary = "Summary text"
+    mock_paper.comment = "10 pages"
+    mock_paper.primary_category = "cs.AI"
+    mock_paper.pdf_url = "http://arxiv.org/pdf/2401.00001v1"
+    mock_paper.download_date = datetime.now()
+
+    # Run generate_metadata
+    with patch.object(processor, "save_to_db") as mock_save_db, \
+         patch.object(processor, "save_to_graph_db") as mock_save_graph:
+
+        # mock the db_manager return to False
+        mock_db.is_paper_in_db.return_value = False
+    
+        # Mock client.results to return our paper inside the search loop
+        mock_search = MagicMock()
+        processor.client.results = MagicMock(return_value=[mock_paper])
+
+        # Execute generate_metadata
+        metadata_list = processor.generate_metadata(mock_search)
