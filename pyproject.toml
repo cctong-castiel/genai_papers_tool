@@ -17,6 +17,7 @@ dependencies = [
     "langchain-neo4j==0.10.0",
     "langchain-openai==1.4.1",
     "langfuse==4.14.1",
+    "poethepoet==0.48.0"
 ]
 
 [tool.coverage.report]
@@ -28,3 +29,6 @@ exclude_lines = [
     "if __name__ == .__main__.:",
     "if __name__ == '__main__':",
 ]
+
+[tool.poe.tasks]
+snyk-test = "snyk code test --exclude='tests/' --json-file-output=scan_results/snyk/snyk_results.json"
