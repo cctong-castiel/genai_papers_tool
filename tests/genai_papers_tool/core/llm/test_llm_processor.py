@@ -1,10 +1,13 @@
 import os
 from unittest.mock import MagicMock, patch
 import pytest
+from dotenv import load_dotenv
 from pydantic import BaseModel
 
 # Adjust the import path to match your module location
 from genai_papers_tool.core.llm.llm_processor import OpenAIProcessor
+
+load_dotenv()  # Load environment variables from .env file if present
 
 
 class SampleResponseFormat(BaseModel):
@@ -37,13 +40,13 @@ def test_init_with_explicit_api_key(mock_dependencies):
     processor = OpenAIProcessor(
         base_url="http://localhost:11434/v1",
         model_name="gemma4:26b",
-        api_key="test_key"
+        api_key=os.getenv("OPENAI_API_KEY", "test_api_key")
     )
 
     assert processor.model_name == "gemma4:26b"
     mock_dependencies["openai_cls"].assert_called_once_with(
         base_url="http://localhost:11434/v1",
-        api_key="test_key"
+        api_key=os.getenv("OPENAI_API_KEY", "test_api_key")
     )
 
 
@@ -57,7 +60,7 @@ def test_init_with_env_api_key(mock_dependencies, monkeypatch):
 
     mock_dependencies["openai_cls"].assert_called_once_with(
         base_url="http://localhost:11434/v1",
-        api_key="env_secret_key"
+        api_key=os.getenv("OPENAI_API_KEY", "test_api_key")
     )
 
 
@@ -85,7 +88,7 @@ def test_chat_completion_success(mock_dependencies):
     processor = OpenAIProcessor(
         base_url="http://localhost:11434/v1",
         model_name="gemma4:26b",
-        api_key="test_key"
+        api_key=os.getenv("OPENAI_API_KEY", "test_api_key")
     )
 
     prompt = "What is the capital of France?"
@@ -121,7 +124,7 @@ def test_chat_completion_empty_choices(mock_dependencies):
     processor = OpenAIProcessor(
         base_url="http://localhost:11434/v1",
         model_name="gemma4:26b",
-        api_key="test_key"
+        api_key=os.getenv("OPENAI_API_KEY", "test_api_key")
     )
 
     result = processor.chat_completion("Test prompt")

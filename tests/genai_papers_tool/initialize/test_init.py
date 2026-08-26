@@ -1,6 +1,7 @@
 import os
 from unittest.mock import MagicMock, patch
 import pytest
+from dotenv import load_dotenv
 from langchain_core.prompts import PromptTemplate
 
 # Adjust the import path to match your module structure
@@ -13,6 +14,8 @@ from genai_papers_tool.initialize.init import (
 )
 
 
+load_dotenv()  # Load environment variables from .env file if present
+
 @pytest.fixture(autouse=True)
 def clear_caches():
     """Clear LRU cache before each test to guarantee test isolation."""
@@ -24,8 +27,8 @@ def clear_caches():
 def test_get_graph_caching_and_env_variables(mock_neo4j_graph, monkeypatch):
     """Test that _get_graph initializes Neo4jGraph with env vars and caches the result."""
     monkeypatch.setenv("GRAPH_URI", "bolt://localhost:7687")
-    monkeypatch.setenv("GRAPH_USERNAME", "neo4j")
-    monkeypatch.setenv("GRAPH_PASSWORD", "password")
+    monkeypatch.setenv("GRAPH_USERNAME", "test_user")
+    monkeypatch.setenv("GRAPH_PASSWORD", "test_password")
 
     mock_graph_instance = MagicMock()
     mock_neo4j_graph.return_value = mock_graph_instance
@@ -38,8 +41,8 @@ def test_get_graph_caching_and_env_variables(mock_neo4j_graph, monkeypatch):
     assert graph_1 == graph_2 == mock_graph_instance
     mock_neo4j_graph.assert_called_once_with(
         url="bolt://localhost:7687",
-        username="neo4j",
-        password="password",
+        username="test_user",
+        password="test_password",
     )
 
 
@@ -48,7 +51,7 @@ def test_get_llm_caching_and_defaults(mock_chat_openai, monkeypatch):
     """Test that _get_llm uses environment variables/defaults and applies lru_cache."""
     monkeypatch.setenv("OLLAMA_MODEL", "gemma4:26b")
     monkeypatch.setenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
-    monkeypatch.setenv("OPENAI_API_KEY", "ollama")
+    monkeypatch.setenv("OPENAI_API_KEY", os.getenv("OPENAI_API_KEY", "test_api_key"))
 
     mock_llm_instance = MagicMock()
     mock_chat_openai.return_value = mock_llm_instance
@@ -62,7 +65,7 @@ def test_get_llm_caching_and_defaults(mock_chat_openai, monkeypatch):
     mock_chat_openai.assert_called_once_with(
         model="gemma4:26b",
         base_url="http://localhost:11434/v1",
-        api_key="ollama",
+        api_key=os.getenv("OPENAI_API_KEY", "test_api_key"),
         temperature=0,
     )
 

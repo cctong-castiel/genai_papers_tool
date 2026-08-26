@@ -29,6 +29,3 @@ exclude_lines = [
     "if __name__ == .__main__.:",
     "if __name__ == '__main__':",
 ]
-
-[tool.poe.tasks]
-snyk-test = "snyk code test --exclude='tests/' --json-file-output=scan_results/snyk/snyk_results.json"

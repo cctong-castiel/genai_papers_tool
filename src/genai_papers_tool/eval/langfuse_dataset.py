@@ -1,6 +1,7 @@
 import json
 import logging
 import argparse
+import os
 from langfuse import Langfuse 
 import dotenv
 
@@ -84,8 +85,14 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     # Example usage
-    filename = args.filename
-    data_path = f"/Users/tongcc/dev/projects/genai_papers_tool/data/{filename}.json"
+    filename = os.path.basename(args.filename)
+    data_path = os.path.abspath(os.path.join("/Users/tongcc/dev/projects/genai_papers_tool/data", f"{filename}.json"))
+
+    # Ensure the resolved path is within the intended directory
+    base_dir = "/Users/tongcc/dev/projects/genai_papers_tool/data"
+    if not data_path.startswith(os.path.abspath(base_dir)):
+        raise ValueError("Access denied: Path traversal attempt detected.")
+
     dataset_name = args.dataset_name
     metadata = {"source": args.source, "type": args.type}
 
