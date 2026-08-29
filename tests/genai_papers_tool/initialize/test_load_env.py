@@ -65,10 +65,10 @@ class TestEnvironment:
         # and it tries to load variables.
         with patch.dict(os.environ, {
             "OPENAI_API_KEY": "sk-test",
-            "GRAPH_URI": "bolt://localhost",
-            "GRAPH_USERNAME": "user",
-            "GRAPH_PASSWORD": "password",
-            "TABLE_NAME": "test_table"
+            "GRAPH_URI": "mock-graph-uri",
+            "GRAPH_USERNAME": "mock-username",
+            "GRAPH_PASSWORD": "mock-password",
+            "TABLE_NAME": "test_mock_papers_index"
         }):
             # Since ENV is already instantiated at module level, 
             # we test the class itself.

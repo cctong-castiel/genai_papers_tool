@@ -25,10 +25,23 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          version: "latest"
+
+      - name: Create venv
+        run: uv venv
+
       - name: Install Make & System Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y make
+          sudo apt-get install -y make libgl1 libglib2.0-0 libsm6 libxext6 libxrender-dev
+
+      - name: Install required python packages
+        run: |
+          make install
 
       - name: Run Make Test
         run: |
@@ -84,5 +97,5 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: |
-          make test --severity-threshold=high
+          make opensource-scan
         continue-on-error: true  # Prevents blocking CI if vulnerabilities are found

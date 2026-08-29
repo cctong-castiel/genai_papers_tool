@@ -17,7 +17,8 @@ dependencies = [
     "langchain-neo4j==0.10.0",
     "langchain-openai==1.4.1",
     "langfuse==4.14.1",
-    "poethepoet==0.48.0"
+    "poethepoet==0.48.0",
+    "pypdfium2==5.7.1"
 ]
 
 [tool.coverage.report]
