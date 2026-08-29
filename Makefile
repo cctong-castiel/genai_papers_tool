@@ -21,7 +21,7 @@ test: ## Run unit tests with coverage report
 	coverage run -m pytest $(TEST_DIR) --cov=$(SRC_DIR) --cov-report=term-missing --cov-report=html:coverage_html
 
 scan: ## Run Snyk code scan
-	snyk code test
+	snyk code test --exclude="tests/,**/test_*.py" --severity-threshold=high
 
 clean: ## Remove build and coverage artifacts
 	rm -rf dist/

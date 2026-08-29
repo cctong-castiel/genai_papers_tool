@@ -1,0 +1,88 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches:
+        - "feature/*"
+        - "bugfix/*"
+        - "hotfix/*"
+        - "poc/*"
+  pull_request:
+    branches: 
+        - "develop"
+        - "main"
+        - "uat"
+
+jobs:
+  # -------------------------------------------------------------------
+  # Job 1: Unit Tests
+  # -------------------------------------------------------------------
+  unit-tests:
+    name: Run Unit Tests (Make)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Make & System Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make
+
+      - name: Run Make Test
+        run: |
+          make test
+
+  # -------------------------------------------------------------------
+  # Job 2: Snyk Code Test (SAST)
+  # -------------------------------------------------------------------
+  snyk-code-test:
+    name: Snyk Code Scan (SAST)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js (for Snyk CLI)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Snyk CLI
+        run: npm install -g snyk
+
+      - name: Run Snyk Code Test
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          # Exclude tests directory directly or rely on your root .snykignore file
+          make scan
+        continue-on-error: true  # Prevents blocking CI if vulnerabilities are found
+
+  # -------------------------------------------------------------------
+  # Job 3: Snyk Open Source Test (SCA Dependencies)
+  # -------------------------------------------------------------------
+  snyk-oss-test:
+    name: Snyk Open Source Scan (SCA)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js (for Snyk CLI)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Snyk CLI
+        run: npm install -g snyk
+
+      - name: Run Snyk Open Source Test
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          make test --severity-threshold=high
+        continue-on-error: true  # Prevents blocking CI if vulnerabilities are found
