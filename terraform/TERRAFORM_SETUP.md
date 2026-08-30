@@ -1,6 +1,6 @@
 # AWS Infrastructure Setup with Terraform
 
-Follow these step-by-step instructions to provision the AWS S3 storage bucket and OIDC IAM role required for the `cd.yaml` pipeline.
+Follow these step-by-step instructions to provision the AWS S3 storage bucket and OIDC IAM role required for the `cd.yaml` pipeline. The dev environment also contains opt-in modules for n8n, Ollama, and the AWS-side AuraDB secret.
 
 ---
 
@@ -29,16 +29,68 @@ Generate and inspect an execution plan to see what infrastructure changes Terraf
 terraform plan
 ```
 
-### Step 4: Apply the Infrastructure Changes
+### Step 4: Deploy All Resources Together
 
-Execute the plan to provision the S3 bucket, IAM role, and OIDC policies. Type yes when prompted to confirm execution.
+The dev root manages S3, n8n, the AWS-side AuraDB secret, and Ollama in one Terraform state. S3 is always enabled; the other modules are opt-in. Set the Aura password through `TF_VAR_neo4j_graph_password` and provide the Aura URI created in the Neo4j console.
+
+```bash
+export TF_VAR_neo4j_graph_password='YOUR_AURA_PASSWORD'
+terraform apply \
+	-var='enable_n8n=true' \
+	-var='n8n_availability_zone=ap-south-1a' \
+	-var='enable_neo4j_aura=true' \
+	-var='neo4j_graph_uri=neo4j+s://YOUR-INSTANCE.databases.neo4j.io' \
+	-var='enable_ollama=true' \
+	-var='ollama_allowed_cidr_blocks=["YOUR_APPLICATION_CIDR"]'
+```
+
+The n8n and Ollama resources incur AWS charges. AuraDB Free itself remains free; this Terraform configuration only creates its AWS Secrets Manager secret.
+
+For automated CI/CD, use `terraform apply -auto-approve` only after reviewing the plan.
+
+### Step 5: Deploy Resources Independently
+
+All commands run from `terraform/environments/dev` and update the same Terraform state. Keep the other `enable_*` values set to `false` in `terraform.tfvars`.
+
+#### S3 storage and GitHub OIDC
 
 ```bash
 terraform apply
 ```
-Note: Pass -auto-approve if running inside automated CI/CD pipelines: terraform apply -auto-approve
 
-### Step 5: Extract Outputs for GitHub Secrets
+#### n8n
+
+Create the DNS record after the first apply using the `n8n_url`/instance outputs as described in the n8n module README. The current dev region is `ap-south-1`, so use an availability zone from that region.
+
+```bash
+terraform apply \
+	-var='enable_n8n=true' \
+	-var='n8n_availability_zone=ap-south-1a' \
+	-var='n8n_domain_name=n8n.example.com'
+```
+
+#### Neo4j AuraDB connection secret
+
+Create the AuraDB Free database in the Neo4j console first, then run:
+
+```bash
+export TF_VAR_neo4j_graph_password='YOUR_AURA_PASSWORD'
+terraform apply \
+	-var='enable_neo4j_aura=true' \
+	-var='neo4j_graph_uri=neo4j+s://YOUR-INSTANCE.databases.neo4j.io'
+```
+
+#### Ollama
+
+Use a private CIDR for the application that calls Ollama. Do not expose port `11434` to the whole internet.
+
+```bash
+terraform apply \
+	-var='enable_ollama=true' \
+	-var='ollama_allowed_cidr_blocks=["10.0.0.0/16"]'
+```
+
+### Step 6: Extract Outputs for GitHub Secrets
 
 View the generated stack outputs and copy them directly into your GitHub repository's Actions Secrets.
 
@@ -50,7 +102,9 @@ Copy the outputs into GitHub Repository Settings -> Secrets and variables -> Act
 aws_s3_bucket_name -> Save as AWS_S3_BUCKET_NAME
 aws_iam_role_arn -> Save as AWS_ROLE_ARN
 
-### Step 6: Clean Up Resources (Optional)
+The n8n, Ollama, and AuraDB modules are disabled by default. Enable only the service you need with the commands above.
+
+### Step 7: Clean Up Resources (Optional)
 
 If you need to tear down the provisioned AWS infrastructure in the future, execute the destroy command.
 

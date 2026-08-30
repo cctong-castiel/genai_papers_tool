@@ -1,6 +1,7 @@
 # 1. Create S3 Bucket
 resource "aws_s3_bucket" "wheels_bucket" {
   bucket = var.bucket_name
+  force_destroy = true
 
   tags = {
     Name        = var.bucket_name

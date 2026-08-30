@@ -10,3 +10,100 @@ variable "bucket_name" {
 variable "github_repo" {
   type = string
 }
+
+variable "enable_n8n" {
+  type    = bool
+  default = false
+}
+
+variable "n8n_availability_zone" {
+  type    = string
+  default = "ap-northeast-1a"
+}
+
+variable "n8n_name" {
+  type    = string
+  default = "genai-papers-n8n"
+}
+
+variable "n8n_bundle_id" {
+  type    = string
+  default = "small_3_0"
+}
+
+variable "n8n_domain_name" {
+  type    = string
+  default = "n8n.example.com"
+}
+
+variable "n8n_timezone" {
+  type    = string
+  default = "Asia/Hong_Kong"
+}
+
+variable "enable_neo4j_aura" {
+  type    = bool
+  default = false
+}
+
+variable "neo4j_secret_name" {
+  type    = string
+  default = "genai-papers/neo4j-aura"
+}
+
+variable "neo4j_graph_uri" {
+  type    = string
+  default = "neo4j+s://example.databases.neo4j.io"
+}
+
+variable "neo4j_graph_username" {
+  type    = string
+  default = "neo4j"
+}
+
+variable "neo4j_graph_password" {
+  type      = string
+  sensitive = true
+  default   = ""
+}
+
+variable "enable_ollama" {
+  type    = bool
+  default = false
+}
+
+variable "ollama_name" {
+  type    = string
+  default = "genai-papers-ollama"
+}
+
+variable "ollama_instance_type" {
+  type    = string
+  default = "t3.medium"
+}
+
+variable "ollama_model_name" {
+  type    = string
+  default = "llama3.2:1b"
+}
+
+variable "ollama_root_volume_size" {
+  type    = number
+  default = 30
+}
+
+variable "ollama_allowed_cidr_blocks" {
+  type    = list(string)
+  default = []
+}
+
+variable "ollama_key_name" {
+  type     = string
+  default  = null
+  nullable = true
+}
+
+variable "ollama_ssh_cidr_blocks" {
+  type    = list(string)
+  default = []
+}

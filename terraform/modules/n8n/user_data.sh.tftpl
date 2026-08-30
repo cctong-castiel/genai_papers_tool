@@ -1,0 +1,67 @@
+#!/bin/bash
+set -euxo pipefail
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y ca-certificates curl
+curl -fsSL https://get.docker.com | sh
+systemctl enable --now docker
+
+mkdir -p /opt/n8n
+cat > /opt/n8n/.env <<'ENVEOF'
+DOMAIN_NAME=${domain_name}
+TIMEZONE=${timezone}
+N8N_ENCRYPTION_KEY=${n8n_encryption_key}
+N8N_IMAGE=${n8n_image}
+ENVEOF
+
+cat > /opt/n8n/Caddyfile <<'CADDYEOF'
+${domain_name} {
+  reverse_proxy n8n:5678
+}
+CADDYEOF
+
+cat > /opt/n8n/compose.yaml <<'COMPOSEEOF'
+services:
+  n8n:
+    image: ${n8n_image}
+    restart: unless-stopped
+    environment:
+      - DB_TYPE=sqlite
+      - DB_SQLITE_DATABASE=/home/node/.n8n/database.sqlite
+      - N8N_HOST=${domain_name}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - N8N_EDITOR_BASE_URL=https://${domain_name}/
+      - WEBHOOK_URL=https://${domain_name}/
+      - N8N_PROXY_HOPS=1
+      - N8N_ENCRYPTION_KEY=${n8n_encryption_key}
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - GENERIC_TIMEZONE=${timezone}
+      - TZ=${timezone}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - /opt/n8n/local-files:/files
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /opt/n8n/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - n8n
+
+volumes:
+  n8n_data:
+  caddy_data:
+  caddy_config:
+COMPOSEEOF
+
+mkdir -p /opt/n8n/local-files
+cd /opt/n8n
+docker compose up -d
