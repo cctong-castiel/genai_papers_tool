@@ -1,0 +1,53 @@
+name: CD Pipeline - Package & Upload
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'  # Triggers on tags like v1.0.0, v2.1.3
+  pull_request:
+    branches:
+      - "main"
+      - "develop"
+
+permissions:
+  id-token: write # Required for OIDC authentication to AWS
+  contents: read
+
+jobs:
+  build-and-upload:
+    name: Build Wheel & Publish to S3
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install Build Tools
+        run: |
+          uv pip install --system --break-system-packages build
+
+      - name: Build Wheel Package
+        run: |
+          # Builds .whl and .tar.gz distributions into the dist/ directory
+          python -m build
+
+      - name: Configure AWS Credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: us-east-1  # Replace with your AWS Region
+
+      - name: Upload Wheels to AWS S3
+        run: |
+          # Syncs the dist/ folder containing your .whl files to S3
+          aws s3 sync dist/ s3://${{ secrets.AWS_S3_BUCKET_NAME }}/wheels/ --exact-timestamps
