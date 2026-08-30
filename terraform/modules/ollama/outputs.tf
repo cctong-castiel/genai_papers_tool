@@ -3,6 +3,11 @@ output "instance_id" {
   value       = aws_instance.ollama.id
 }
 
+output "public_ip" {
+  description = "Public IP of the Ollama instance."
+  value       = aws_instance.ollama.public_ip
+}
+
 output "ollama_endpoint" {
   description = "OpenAI-compatible Ollama endpoint."
   value       = "http://${aws_instance.ollama.public_ip}:11434/v1"

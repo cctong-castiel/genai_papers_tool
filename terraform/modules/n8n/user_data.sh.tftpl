@@ -11,8 +11,16 @@ mkdir -p /opt/n8n
 cat > /opt/n8n/.env <<'ENVEOF'
 DOMAIN_NAME=${domain_name}
 TIMEZONE=${timezone}
-N8N_ENCRYPTION_KEY=${n8n_encryption_key}
+N8N_ENCRYCA_KEY=${n8n_encryption_key}
 N8N_IMAGE=${n8n_image}
+OLLAMA_BASE_URL=${ollama_base_url}
+GRAPH_URI=${graph_uri}
+GRAPH_USERNAME=${graph_username}
+GRAPH_PASSWORD=${graph_password}
+TABLE_NAME=${table_name}
+LANGFUSE_PUBLIC_KEY=${langfuse_public_key}
+LANGFUSE_SECRET_KEY=${langfuse_secret_key}
+LANGFUSE_HOST=${langfuse_host}
 ENVEOF
 
 cat > /opt/n8n/Caddyfile <<'CADDYEOF'
@@ -39,6 +47,22 @@ services:
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
       - GENERIC_TIMEZONE=${timezone}
       - TZ=${timezone}
+      - OLLAMA_BASE_URL=${ollama_base_url}
+      - GRAPH_URI=${graph_uri}
+      - GRAPH_USERNAME=${graph_username}
+      - GRAPH_PASSWORD=${graph_password}
+      - TABLE_NAME=${table_name}
+      - LANGFUSE_PUBLIC_KEY=${langfuse_public_key}
+      - LANGFUSE_SECRET_KEY=${langfuse_secret_key}
+      - LANGFUSE_HOST=${langfuse_host}
+
+      - GRAPH_URI=${graph_uri}
+      - GRAPH_USERNAME=${graph_username}
+      - GRAPH_PASSWORD=${graph_password}
+      - TABLE_NAME=${table_name}
+      - LANGFUSE_PUBLIC_KEY=${langfuse_public_key}
+      - LANGFUSE_SECRET_KEY=${langfuse_secret_key}
+      - LANGFUSE_HOST=${langfuse_host}
     volumes:
       - n8n_data:/home/node/.n8n
       - /opt/n8n/local-files:/files

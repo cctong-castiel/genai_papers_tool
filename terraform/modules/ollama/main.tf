@@ -93,38 +93,33 @@ resource "aws_security_group" "ollama" {
     }
   }
 
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+  dynamic "egress" {
+    for_each = ["0.0.0.0/0"]
+
+    content {
+      description = "Ollama OpenAI-compatible API"
+      from_port   = 0
+      to_port     = 0
+      protocol    = "-1"
+      cidr_blocks = [ingress.value]
+    }
+  }
+
+  tags = {
+    Name = var.name
   }
 }
 
 resource "aws_instance" "ollama" {
-  ami                         = data.aws_ami.ubuntu.id
-  instance_type               = var.instance_type
-  subnet_id                   = data.aws_subnets.default.ids[0]
-  associate_public_ip_address = true
-  key_name                    = var.key_name
-
+  ami                    = data.aws_ami.ubuntu.id
+  instance_type          = var.instance_type
   iam_instance_profile   = aws_iam_instance_profile.ollama.name
+  subnet_id              = data.aws_subnets.default.ids[0]
   vpc_security_group_ids = [aws_security_group.ollama.id]
-
-  user_data = templatefile("${path.module}/user_data.sh.tftpl", {
-    model_name = var.model_name
-  })
+  key_name               = var.key_name
 
   root_block_device {
-    volume_type           = "gp3"
-    volume_size           = var.root_volume_size
-    encrypted             = true
-    delete_on_termination = true
-  }
-
-  metadata_options {
-    http_endpoint = "enabled"
-    http_tokens   = "required"
+    volume_size = var.root_volume_size
   }
 
   tags = {

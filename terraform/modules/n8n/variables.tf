@@ -43,3 +43,51 @@ variable "n8n_image" {
   type        = string
   default     = "docker.n8n.io/n8nio/n8n:latest"
 }
+
+variable "ollama_base_url" {
+  description = "Base URL for Ollama API."
+  type        = string
+  default     = ""
+}
+
+variable "graph_uri" {
+  description = "Neo4j Aura URI."
+  type        = string
+  default     = ""
+}
+
+variable "graph_username" {
+  description = "Neo4j Aura Username."
+  type        = string
+  default     = ""
+}
+
+variable "graph_password" {
+  description = "Neo4j Aura Password."
+  type        = string
+  default     = ""
+}
+
+variable "table_name" {
+  description = "SQLite table name."
+  type        = string
+  default     = "papers"
+}
+
+variable "langfuse_public_key" {
+  description = "Langfuse Public Key."
+  type        = string
+  default     = ""
+}
+
+variable "langfuse_secret_key" {
+  description = "Langfuse Secret Key."
+  type        = string
+  default     = ""
+}
+
+variable "langfuse_host" {
+  description = "Langfuse Host URL."
+  type        = string
+  default     = ""
+}

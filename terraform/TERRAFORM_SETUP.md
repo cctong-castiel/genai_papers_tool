@@ -4,6 +4,23 @@ Follow these step-by-step instructions to provision the AWS S3 storage bucket an
 
 ---
 
+### Terraform Preparation
+
+Since the Terraform configuration is now updated to handle the connectivity between n8n, Ollama, Neo4j Aura, and Langfuse, here are your next steps:
+
+1. **Review and Apply Terraform Changes**:
+    * Run `terraform plan` to inspect the infrastructure changes, especially the new security group rules and module outputs.
+    * Run `template apply` to provision the updated resources in AWS.
+2. **Configure GitHub Actions (for S3 Uploads)**:
+    * Ensure your GitHub repository (as specified in `var.github_repo`) is configured to use the new OIDC-based authentication.
+    * Update your GitHub Actions workflow files to use the `aws-actions/configure-aws-credentials` action with the OIDC provider to allow uploading Python wheels to the S3 bucket.
+3. **Verify Credentials**:
+    * Ensure that all necessary secrets (Langfuse keys, Neo4j credentials, etc.) are correctly provided to Terraform via `terraform.tfvars` or your CI/CD environment variables.
+4. **Post-Deployment Verification**:
+    * Once the deployment is complete, verify that the n8n instance can successfully communicate with the Ollama endpoint and the Neo4j Aura database.
+
+---
+
 ### Step 1: Initialize Working Directory
 
 Navigate to your environment directory containing your root Terraform configuration and initialize the working directory. This downloads the required provider plugins (such as `hashicorp/aws`).

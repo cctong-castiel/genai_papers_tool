@@ -14,6 +14,14 @@ module "n8n" {
   bundle_id         = var.n8n_bundle_id
   domain_name       = var.n8n_domain_name
   timezone          = var.n8n_timezone
+  ollama_base_url   = var.enable_ollama ? "http://${module.ollama[0].instance_public_ip}:11434/v1" : ""
+  graph_uri         = var.enable_neo4j_aura ? module.neo4j_aura[0].graph_uri : ""
+  graph_username    = var.enable_neo4j_aura ? module.neo4j_aura[0].graph_username : ""
+  graph_password    = var.enable_neo4j_aura ? module.neo4j_aura[0].graph_password : ""
+  table_name        = var.table_name
+  langfuse_public_key  = var.langfuse_public_key
+  langfuse_secret_key  = var.langfuse_secret_key
+  langfuse_host        = var.langfuse_host
 }
 
 module "neo4j_aura" {
@@ -36,7 +44,7 @@ module "ollama" {
   instance_type       = var.ollama_instance_type
   model_name          = var.ollama_model_name
   root_volume_size    = var.ollama_root_volume_size
-  allowed_cidr_blocks = var.ollama_allowed_cidr_blocks
+  allowed_cidr_blocks = concat(var.ollama_allowed_cidr_blocks, [module.n8n[0].static_ip == "" ? "" : "${module.n8n[0].static_ip}/32"])
   key_name            = var.ollama_key_name
   ssh_cidr_blocks     = var.ollama_ssh_cidr_blocks
 }
