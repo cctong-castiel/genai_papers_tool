@@ -9,15 +9,15 @@ Follow these step-by-step instructions to provision the AWS S3 storage bucket an
 Since the Terraform configuration is now updated to handle the connectivity between n8n, Ollama, Neo4j Aura, and Langfuse, here are your next steps:
 
 1. **Review and Apply Terraform Changes**:
-    * Run `terraform plan` to inspect the infrastructure changes, especially the new security group rules and module outputs.
-    * Run `template apply` to provision the updated resources in AWS.
+   * Run `terraform plan` to inspect the infrastructure changes, especially the new security group rules and module outputs.
+   * Run `template apply` to provision the updated resources in AWS.
 2. **Configure GitHub Actions (for S3 Uploads)**:
-    * Ensure your GitHub repository (as specified in `var.github_repo`) is configured to use the new OIDC-based authentication.
-    * Update your GitHub Actions workflow files to use the `aws-actions/configure-aws-credentials` action with the OIDC provider to allow uploading Python wheels to the S3 bucket.
+   * Ensure your GitHub repository (as specified in `var.github_repo`) is configured to use the new OIDC-based authentication.
+   * Update your GitHub Actions workflow files to use the `aws-actions/configure-aws-credentials` action with the OIDC provider to allow uploading Python wheels to the S3 bucket.
 3. **Verify Credentials**:
-    * Ensure that all necessary secrets (Langfuse keys, Neo4j credentials, etc.) are correctly provided to Terraform via `terraform.tfvars` or your CI/CD environment variables.
+   * Ensure that all necessary secrets (Langfuse keys, Neo4j credentials, etc.) are correctly provided to Terraform via `terraform.tfvars` or your CI/CD environment variables.
 4. **Post-Deployment Verification**:
-    * Once the deployment is complete, verify that the n8n instance can successfully communicate with the Ollama endpoint and the Neo4j Aura database.
+   * Once the deployment is complete, verify that the n8n instance can successfully communicate with the Ollama endpoint and the Neo4j Aura database.
 
 ---
 
@@ -56,7 +56,7 @@ terraform apply \
 	-var='enable_n8n=true' \
 	-var='n8n_availability_zone=ap-south-1a' \
 	-var='enable_neo4j_aura=true' \
-	-var='neo4j_graph_uri=neo4j+s://YOUR-INSTANCE.databases.neo4j.io' \
+	-var='neo4j_graph_uri=neo4j+s://36d97710.databases.neo4j.io' \
 	-var='enable_ollama=true' \
 	-var='ollama_allowed_cidr_blocks=["YOUR_APPLICATION_CIDR"]'
 ```
@@ -114,6 +114,7 @@ View the generated stack outputs and copy them directly into your GitHub reposit
 ```bash
 terraform output
 ```
+
 Copy the outputs into GitHub Repository Settings -> Secrets and variables -> Actions:
 
 aws_s3_bucket_name -> Save as AWS_S3_BUCKET_NAME

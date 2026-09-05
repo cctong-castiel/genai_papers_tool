@@ -9,10 +9,6 @@ terraform {
   }
 }
 
-provider "aws" {
-  region = var.aws_region
-}
-
 data "aws_vpc" "default" {
   default = true
 }
@@ -101,7 +97,7 @@ resource "aws_security_group" "ollama" {
       from_port   = 0
       to_port     = 0
       protocol    = "-1"
-      cidr_blocks = [ingress.value]
+      cidr_blocks = [egress.value]
     }
   }
 

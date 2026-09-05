@@ -9,10 +9,6 @@ terraform {
   }
 }
 
-provider "aws" {
-  region = var.aws_region
-}
-
 resource "aws_secretsmanager_secret" "aura" {
   name                    = var.secret_name
   description             = "Neo4j AuraDB connection settings"

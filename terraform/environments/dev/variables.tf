@@ -107,3 +107,30 @@ variable "ollama_ssh_cidr_blocks" {
   type    = list(string)
   default = []
 }
+
+variable "table_name" {
+  type        = string
+  description = "Name of the DynamoDB or database table"
+  default     = "genai_papers_table" # Adjust or remove default as needed
+}
+
+variable "langfuse_public_key" {
+  type        = string
+  description = "Langfuse public key"
+}
+
+variable "langfuse_secret_key" {
+  type        = string
+  description = "Langfuse secret key"
+}
+
+variable "langfuse_host" {
+  type        = string
+  description = "Langfuse host"
+}
+
+variable "ollama_base_url" {
+  type        = string
+  description = "Base URL for the Ollama service"
+  default     = "http://localhost:11434" # Adjust default if needed
+}

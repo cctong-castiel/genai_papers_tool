@@ -13,10 +13,6 @@ terraform {
   }
 }
 
-provider "aws" {
-  region = var.aws_region
-}
-
 resource "random_password" "encryption_key" {
   length  = 32
   special = false
@@ -33,6 +29,14 @@ resource "aws_lightsail_instance" "n8n" {
     timezone           = var.timezone
     n8n_encryption_key = random_password.encryption_key.result
     n8n_image          = var.n8n_image
+    ollama_base_url    = var.ollama_base_url
+    graph_uri          = var.graph_uri
+    graph_username     = var.graph_username
+    graph_password     = var.graph_password
+    table_name         = var.table_name
+    langfuse_public_key= var.langfuse_public_key
+    langfuse_secret_key= var.langfuse_secret_key
+    langfuse_host      = var.langfuse_host
   })
 
   tags = {
@@ -56,13 +60,11 @@ resource "aws_lightsail_instance_public_ports" "n8n" {
     protocol  = "tcp"
     from_port = 80
     to_port   = 80
-    cidr_list = ["0.0.0.0/0"]
   }
 
   port_info {
     protocol  = "tcp"
     from_port = 443
     to_port   = 443
-    cidr_list = ["0.0.0.0/0"]
   }
 }
