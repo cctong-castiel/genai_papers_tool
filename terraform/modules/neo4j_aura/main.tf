@@ -12,7 +12,7 @@ terraform {
 resource "aws_secretsmanager_secret" "aura" {
   name                    = var.secret_name
   description             = "Neo4j AuraDB connection settings"
-  recovery_window_in_days = 7
+  recovery_window_in_days = 0 # Forces immediate deletion on terraform destroy
 }
 
 resource "aws_secretsmanager_secret_version" "aura" {

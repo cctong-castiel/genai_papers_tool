@@ -58,7 +58,7 @@ terraform apply \
 	-var='enable_neo4j_aura=true' \
 	-var='neo4j_graph_uri=neo4j+s://36d97710.databases.neo4j.io' \
 	-var='enable_ollama=true' \
-	-var='ollama_allowed_cidr_blocks=["YOUR_APPLICATION_CIDR"]'
+	-var='ollama_allowed_cidr_blocks=["10.0.0.0/16"]'
 ```
 
 The n8n and Ollama resources incur AWS charges. AuraDB Free itself remains free; this Terraform configuration only creates its AWS Secrets Manager secret.

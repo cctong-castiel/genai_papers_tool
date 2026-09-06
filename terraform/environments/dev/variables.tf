@@ -28,7 +28,7 @@ variable "n8n_name" {
 
 variable "n8n_bundle_id" {
   type    = string
-  default = "small_3_0"
+  default = "micro_2_1"
 }
 
 variable "n8n_domain_name" {
