@@ -107,3 +107,4 @@ scan_results/snyk/*
 .coverage
 terraform/environments/dev/neo4j_aura_free.auto.tfvars.example
 secrets/
+terraform/environments/dev/tfplan
