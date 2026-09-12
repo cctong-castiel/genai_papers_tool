@@ -7,7 +7,7 @@ variable "aws_region" {
 variable "secret_name" {
   description = "AWS Secrets Manager name for AuraDB credentials."
   type        = string
-  default     = "genai-papers/neo4j-aura"
+  default     = "genai-papers/neo4j-aura-v2"
 }
 
 variable "graph_uri" {

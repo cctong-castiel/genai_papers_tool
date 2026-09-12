@@ -48,7 +48,7 @@ variable "enable_neo4j_aura" {
 
 variable "neo4j_secret_name" {
   type    = string
-  default = "genai-papers/neo4j-aura"
+  default = "genai-papers/neo4j-aura-v2"
 }
 
 variable "neo4j_graph_uri" {

@@ -1,3 +1,5 @@
+de
+
 # AWS Infrastructure Setup with Terraform
 
 Follow these step-by-step instructions to provision the AWS S3 storage bucket and OIDC IAM role required for the `cd.yaml` pipeline. The dev environment also contains opt-in modules for n8n, Ollama, and the AWS-side AuraDB secret.
@@ -94,7 +96,7 @@ Create the AuraDB Free database in the Neo4j console first, then run:
 export TF_VAR_neo4j_graph_password='YOUR_AURA_PASSWORD'
 terraform apply \
 	-var='enable_neo4j_aura=true' \
-	-var='neo4j_graph_uri=neo4j+s://YOUR-INSTANCE.databases.neo4j.io'
+	-var='neo4j_graph_uri=neo4j+s://36d97710.databases.neo4j.io'
 ```
 
 #### Ollama
