@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "AWS region in which to store the AuraDB connection secret."
   type        = string
-  default     = "ap-northeast-1"
+  default     = "ap-south-1"
 }
 
 variable "secret_name" {

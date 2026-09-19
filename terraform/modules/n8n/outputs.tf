@@ -1,6 +1,6 @@
 output "n8n_url" {
   description = "HTTPS URL for the n8n editor."
-  value       = "https://${var.domain_name}"
+  value       = "https://${var.n8n_domain_name}"
 }
 
 output "static_ip" {

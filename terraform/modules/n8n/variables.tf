@@ -1,13 +1,13 @@
 variable "aws_region" {
   description = "AWS region for the Lightsail instance."
   type        = string
-  default     = "ap-northeast-1"
+  default     = "ap-south-1"
 }
 
 variable "availability_zone" {
   description = "Lightsail availability zone in the selected region."
   type        = string
-  default     = "ap-northeast-1a"
+  default     = "ap-south-1a"
 }
 
 variable "name" {
@@ -22,17 +22,17 @@ variable "bundle_id" {
   default     = "small_3_0"
 }
 
-variable "domain_name" {
+variable "n8n_domain_name" {
   description = "Fully qualified domain name pointing to the static IP, for example n8n.example.com."
   type        = string
 
   validation {
-    condition     = length(var.domain_name) > 0 && can(regex("^[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$", var.domain_name))
+    condition     = length(var.n8n_domain_name) > 0 && can(regex("^[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$", var.n8n_domain_name))
     error_message = "domain_name must be a fully qualified domain name."
   }
 }
 
-variable "timezone" {
+variable "n8n_timezone" {
   description = "Timezone used by n8n schedules."
   type        = string
   default     = "Asia/Hong_Kong"
@@ -71,7 +71,7 @@ variable "graph_password" {
 variable "table_name" {
   description = "SQLite table name."
   type        = string
-  default     = "papers"
+  default     = "papers_index"
 }
 
 variable "langfuse_public_key" {
@@ -87,7 +87,12 @@ variable "langfuse_secret_key" {
 }
 
 variable "langfuse_host" {
-  description = "Langfuse Host URL."
+  description = "Langfuse host URL."
+  type        = string
+}
+
+variable "route53_zone_id" {
+  description = "Route53 Hosted Zone ID."
   type        = string
   default     = ""
 }

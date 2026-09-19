@@ -33,7 +33,13 @@ variable "n8n_bundle_id" {
 
 variable "n8n_domain_name" {
   type    = string
-  default = "n8n.example.com"
+  default = "genai-papers-n8n.com"
+}
+
+variable "n8n_route53_zone_id" {
+  description = "Route53 Hosted Zone ID for n8n domain."
+  type        = string
+  default     = ""
 }
 
 variable "n8n_timezone" {

@@ -1,17 +1,22 @@
 #!/bin/bash
 set -euxo pipefail
 
+if [ "$(id -u)" -ne 0 ]; then
+  echo "This script is not running as root. Re-executing with sudo..."
+  exec sudo "$0" "$@"
+fi
+
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y ca-certificates curl
 curl -fsSL https://get.docker.com | sh
 systemctl enable --now docker
 
-mkdir -p /opt/n8n
-cat > /opt/n8n/.env <<'ENVEOF'
+mkdir -p ~/opt/n8n
+cat > ~/opt/n8n/.env <<'ENVEOF'
 DOMAIN_NAME=${domain_name}
 TIMEZONE=${timezone}
-N8N_ENCRYCA_KEY=${n8n_encryption_key}
+N8N_ENCRYPTION_KEY=${n8n_encryption_key}
 N8N_IMAGE=${n8n_image}
 OLLAMA_BASE_URL=${ollama_base_url}
 GRAPH_URI=${graph_uri}
@@ -23,17 +28,19 @@ LANGFUSE_SECRET_KEY=${langfuse_secret_key}
 LANGFUSE_HOST=${langfuse_host}
 ENVEOF
 
-cat > /opt/n8n/Caddyfile <<'CADDYEOF'
+cat > ~/opt/n8n/Caddyfile <<'CADDYEOF'
 ${domain_name} {
   reverse_proxy n8n:5678
 }
 CADDYEOF
 
-cat > /opt/n8n/compose.yaml <<'COMPOSEEOF'
+cat > ~/opt/n8n/compose.yaml <<'COMPOSEEOF'
 services:
   n8n:
     image: ${n8n_image}
     restart: unless-stopped
+    env_file:
+      - ~/opt/n8n/.env
     environment:
       - DB_TYPE=sqlite
       - DB_SQLITE_DATABASE=/home/node/.n8n/database.sqlite
@@ -43,29 +50,12 @@ services:
       - N8N_EDITOR_BASE_URL=https://${domain_name}/
       - WEBHOOK_URL=https://${domain_name}/
       - N8N_PROXY_HOPS=1
-      - N8N_ENCRYPTION_KEY=${n8n_encryption_key}
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
       - GENERIC_TIMEZONE=${timezone}
       - TZ=${timezone}
-      - OLLAMA_BASE_URL=${ollama_base_url}
-      - GRAPH_URI=${graph_uri}
-      - GRAPH_USERNAME=${graph_username}
-      - GRAPH_PASSWORD=${graph_password}
-      - TABLE_NAME=${table_name}
-      - LANGFUSE_PUBLIC_KEY=${langfuse_public_key}
-      - LANGFUSE_SECRET_KEY=${langfuse_secret_key}
-      - LANGFUSE_HOST=${langfuse_host}
-
-      - GRAPH_URI=${graph_uri}
-      - GRAPH_USERNAME=${graph_username}
-      - GRAPH_PASSWORD=${graph_password}
-      - TABLE_NAME=${table_name}
-      - LANGFUSE_PUBLIC_KEY=${langfuse_public_key}
-      - LANGFUSE_SECRET_KEY=${langfuse_secret_key}
-      - LANGFUSE_HOST=${langfuse_host}
     volumes:
       - n8n_data:/home/node/.n8n
-      - /opt/n8n/local-files:/files
+      - ~/opt/n8n/local-files:/files
 
   caddy:
     image: caddy:2-alpine
@@ -74,7 +64,7 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - /opt/n8n/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ~/opt/n8n/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
@@ -86,6 +76,6 @@ volumes:
   caddy_config:
 COMPOSEEOF
 
-mkdir -p /opt/n8n/local-files
-cd /opt/n8n
+mkdir -p ~/opt/n8n/local-files
+cd ~/opt/n8n
 docker compose up -d

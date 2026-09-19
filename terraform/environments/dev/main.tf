@@ -22,6 +22,7 @@ module "n8n" {
   langfuse_public_key  = var.langfuse_public_key
   langfuse_secret_key  = var.langfuse_secret_key
   langfuse_host        = var.langfuse_host
+  route53_zone_id      = var.n8n_route53_zone_id
 }
 
 module "neo4j_aura" {

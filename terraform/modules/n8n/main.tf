@@ -25,8 +25,8 @@ resource "aws_lightsail_instance" "n8n" {
   bundle_id         = var.bundle_id
 
   user_data = templatefile("${path.module}/user_data.sh.tftpl", {
-    domain_name        = var.domain_name
-    timezone           = var.timezone
+    n8n_domain_name    = var.n8n_domain_name
+    n8n_timezone       = var.n8n_timezone
     n8n_encryption_key = random_password.encryption_key.result
     n8n_image          = var.n8n_image
     ollama_base_url    = var.ollama_base_url
@@ -67,4 +67,19 @@ resource "aws_lightsail_instance_public_ports" "n8n" {
     from_port = 443
     to_port   = 443
   }
+
+  port_info {
+    protocol  = "tcp"
+    from_port = 22
+    to_port   = 22
+  }
+}
+
+resource "aws_route53_record" "n8n_a_record" {
+  count   = var.route53_zone_id != "" ? 1 : 0
+  zone_id = var.route53_zone_id
+  name    = var.n8n_domain_name
+  type    = "A"
+  ttl     = 300
+  records = [aws_lightsail_static_ip.n8n.ip_address]
 }
