@@ -4,25 +4,27 @@ module "s3_storage" {
   github_repo = var.github_repo
 }
 
-module "n8n" {
-  count  = var.enable_n8n ? 1 : 0
-  source = "../../modules/n8n"
+module "n8n_k8s" {
+  source = "../../modules/n8n_k8s"
 
-  aws_region        = var.aws_region
-  availability_zone = var.n8n_availability_zone
-  name              = var.n8n_name
-  bundle_id         = var.n8n_bundle_id
-  domain_name       = var.n8n_domain_name
-  timezone          = var.n8n_timezone
-  ollama_base_url   = var.enable_ollama ? "http://${module.ollama[0].instance_public_ip}:11434/v1" : ""
-  graph_uri         = var.enable_neo4j_aura ? module.neo4j_aura[0].graph_uri : ""
-  graph_username    = var.enable_neo4j_aura ? module.neo4j_aura[0].graph_username : ""
-  graph_password    = var.enable_neo4j_aura ? module.neo4j_aura[0].graph_password : ""
-  table_name        = var.table_name
-  langfuse_public_key  = var.langfuse_public_key
-  langfuse_secret_key  = var.langfuse_secret_key
-  langfuse_host        = var.langfuse_host
-  route53_zone_id      = var.n8n_route53_zone_id
+  aws_region               = var.aws_region
+  cluster_name             = var.cluster_name
+  vpc_id                   = module.vpc.vpc_id
+  subnet_ids               = module.vpc.private_subnets
+  eks_cluster_endpoint     = module.eks.cluster_endpoint
+  eks_cluster_ca_certificate = module.eks.cluster_certificate_authority_data
+  
+  domain_name              = var.n8n_domain_name
+  subdomain                = var.n8n_subdomain
+  n8n_timezone             = var.n8n_timezone
+  openai_api_key           = var.openai_api_key
+  table_name               = var.table_name
+  graph_uri                = var.graph_uri
+  graph_username           = var.graph_username
+  graph_password           = var.graph_password
+  langfuse_public_key      = var.langfuse_public_key
+  langfuse_secret_key      = var.langfuse_secret_key
+  langfuse_host            = var.langfuse_host
 }
 
 module "neo4j_aura" {
