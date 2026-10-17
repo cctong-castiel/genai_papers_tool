@@ -82,8 +82,14 @@ MANIFEST
 Thumbs.db
 
 ### Terraform
-.terraform/
 *.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+*.tfvars
+!*.tfvars.example
+.tfvars
+.terraform/
 *.tfstate.backup
 .terraform.tfstate
 .terraform.tfstate.backup
