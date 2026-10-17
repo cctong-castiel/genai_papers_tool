@@ -127,29 +127,11 @@ resource "kubernetes_deployment" "n8n" {
         volume {
           name = "n8n-data"
           persistent_volume_claim {
-            claim_name = "n8n-pvc"
+            claim_name = kubernetes_persistent_volume_claim.n8n_pvc.metadata[0].name
           }
         }
       }
     }
-  }
-}
-
-# --- Kubernetes: Service for n8n ---
-resource "kubernetes_service" "n8n" {
-  metadata {
-    name      = "n8n"
-    namespace = "default"
-  }
-  spec {
-    selector = {
-      app = "n8n"
-    }
-    port {
-      port        = 5678
-      target_port = 5678
-    }
-    type = "ClusterIP"
   }
 }
 
@@ -189,6 +171,22 @@ resource "kubernetes_ingress" "n8n" {
   }
 }
 
+# --- Kubernetes: Persistent Volume Claim ---
+resource "kubernetes_persistent_volume_claim" "n8n_pvc" {
+  metadata {
+    name      = "n8n-pvc"
+    namespace = "default"
+  }
+  spec {
+    access_modes = ["ReadWriteOnce"]
+    resources {
+      requests = {
+        storage = "10Gi"
+      }
+    }
+  }
+}
+
 # --- Kubernetes: n8n-runner Deployment ---
 resource "kubernetes_deployment" "n8n_runner" {
   metadata {
@@ -214,132 +212,6 @@ resource "kubernetes_deployment" "n8n_runner" {
       }
       spec {
         containers {
-          name  = "n8n-runner"
-          image = "docker.io/n8nio/n8n:latest" # Using same image for simplicity, or a custom one if needed
-
-          env_from {
-            config_map {
-              name = kubernetes_configmap.n8n_config.metadata[0].name
-            }
-          }
-
-          env_from {
-            secret_ref {
-              name = kubernetes_secret.n8n_secrets.metadata[0].name
-            }
-          }
-
-          port {
-            container_port = 5678
-          }
-        }
-      }
-    }
-  }
-}
-
-# --- Kubernetes: Persistent Volume Claim ---
-resource "kubernetes_persistent_volume_claim" "n8n_pvc" {
-  metadata {
-    name      = "n8n-pvc"
-    namespace = "default"
-  }
-  spec {
-    access_modes = ["ReadWriteOnce"]
-    resources {
-      requests = {
-        storage = "10Gi"
-      }
-    }
-  }
-}
-
-        container {
-          image = "docker.n8n.io/n8nio/n8n:latest"
-          name  = "n8n"
-
-          env_from {
-            config_map {
-              name = kubernetes_configmap.n8n_config.metadata[0].name
-            }
-          }
-
-          env_from {
-            secret {
-              name = kubernetes_secret.n8n_secrets.metadata[0].name
-            }
-          }
-
-          port {
-            container_port = 5678
-          }
-
-          volume_mount {
-            name       = "n8n-data"
-            mount_path = "/home/node/.n8n"
-          }
-
-          volume_mount {
-            name       = "n8n-scripts"
-            mount_path = "/home/node/n8n-scripts"
-          }
-
-          volume_mount {
-            name       = "src"
-            mount_path = "/home/node/src"
-          }
-        }
-
-        volume {
-          name = "n8n-data"
-          persistent_volume_claim {
-            claim_name = "n8n-pvc"
-          }
-        }
-
-        volume {
-          name = "n8name-scripts"
-          config_map {
-            name = "n8n-scripts-cm" # Placeholder
-          }
-        }
-
-        volume {
-          name = "src"
-          config_map {
-            name = "src-cm" # Placeholder
-          }
-        }
-      }
-    }
-  }
-}
-
-# --- Kubernetes: n8n-runner Deployment ---
-resource "kubernetes_deployment" "n8n_runner" {
-  metadata {
-    name      = "n8n-runner"
-    namespace = "default"
-    labels = {
-      app = "n8n-runner"
-    }
-  }
-
-  spec {
-    replicas = 1
-    selector {
-      match_labels = {
-        app = "n8n-runner"
-      }
-    }
-    template {
-      metadata {
-        labels = {
-          app = "n8n-runner"
-        }
-      }
-      spec {
-        container {
           image = "my-n8n-runner-image:latest" # User should replace this
           name  = "n8n-runner"
 
@@ -350,7 +222,7 @@ resource "kubernetes_deployment" "n8n_runner" {
           }
 
           env_from {
-            secret {
+            secret_ref {
               name = kubernetes_secret.n8n_secrets.metadata[0].name
             }
           }
@@ -371,8 +243,8 @@ resource "kubernetes_deployment" "n8n_runner" {
           }
 
           env {
-            name  = "N8N_RUNNERS_STDLIB_ALLOW"
-            value = "*"
+            name  = "N8N_RUNNERS_STDLIB_ASCII" # placeholder or standard
+            value = "true"
           }
         }
       }

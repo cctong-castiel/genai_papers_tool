@@ -6,6 +6,7 @@ variable "aws_region" {
 variable "cluster_name" {
   type        = string
   description = "EKS cluster name"
+  default     = "genai-papers-n8n-eks-cluster"
 }
 
 variable "vpc_id" {
@@ -16,6 +17,16 @@ variable "vpc_id" {
 variable "subnet_ids" {
   type        = list(string)
   description = "Subnet IDs"
+}
+
+variable "eks_cluster_endpoint" {
+  type        = string
+  description = "EKS cluster endpoint"
+}
+
+variable "eks_cluster_ca_certificate" {
+  type        = string
+  description = "EKS cluster CA certificate"
 }
 
 variable "domain_name" {

@@ -58,7 +58,7 @@ terraform apply \
 	-var='enable_n8n=true' \
 	-var='n8n_availability_zone=ap-south-1a' \
 	-var='enable_neo4j_aura=true' \
-	-var='neo4j_graph_uri=neo4j+s://36d97710.databases.neo4j.io' \
+	-var='neo4j_graph_uri=neo4j+s://6357f3e0.databases.neo4j.io' \
 	-var='enable_ollama=true' \
 	-var='ollama_allowed_cidr_blocks=["10.0.0.0/16"]'
 ```
@@ -77,15 +77,14 @@ All commands run from `terraform/environments/dev` and update the same Terraform
 terraform apply
 ```
 
-#### n8n
+#### n8n (Kubernetes Module)
 
-Create the DNS record after the first apply using the `n8n_url`/instance outputs as described in the n8n module README. The current dev region is `ap-south-1`, so use an availability zone from that region.
+Deploy n8n and its task runner into your EKS cluster using the `n8n_k8s` module:
 
 ```bash
 terraform apply \
-	-var='enable_n8n=true' \
-	-var='n8n_availability_zone=ap-south-1a' \
-	-var='n8n_domain_name=n8n.example.com'
+	-var='n8n_domain_name=n8n.example.com' \
+	-var='n8n_subdomain=n8n'
 ```
 
 #### Neo4j AuraDB connection secret
@@ -96,7 +95,7 @@ Create the AuraDB Free database in the Neo4j console first, then run:
 export TF_VAR_neo4j_graph_password='YOUR_AURA_PASSWORD'
 terraform apply \
 	-var='enable_neo4j_aura=true' \
-	-var='neo4j_graph_uri=neo4j+s://36d97710.databases.neo4j.io'
+	-var='neo4j_graph_uri=neo4j+s://6357f3e0.databases.neo4j.io'
 ```
 
 #### Ollama
