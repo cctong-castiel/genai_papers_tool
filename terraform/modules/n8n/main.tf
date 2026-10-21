@@ -25,18 +25,18 @@ resource "aws_lightsail_instance" "n8n" {
   bundle_id         = var.bundle_id
 
   user_data = templatefile("${path.module}/user_data.sh.tftpl", {
-    n8n_domain_name    = var.n8n_domain_name
-    n8n_timezone       = var.n8n_timezone
-    n8n_encryption_key = random_password.encryption_key.result
-    n8n_image          = var.n8n_image
-    ollama_base_url    = var.ollama_base_url
-    graph_uri          = var.graph_uri
-    graph_username     = var.graph_username
-    graph_password     = var.graph_password
-    table_name         = var.table_name
-    langfuse_public_key= var.langfuse_public_key
-    langfuse_secret_key= var.langfuse_secret_key
-    langfuse_host      = var.langfuse_host
+    n8n_domain_name     = var.n8n_domain_name
+    n8n_timezone        = var.n8n_timezone
+    n8n_encryption_key  = random_password.encryption_key.result
+    n8n_image           = var.n8n_image
+    ollama_base_url     = var.ollama_base_url
+    graph_uri           = var.graph_uri
+    graph_username      = var.graph_username
+    graph_password      = var.graph_password
+    table_name          = var.table_name
+    langfuse_public_key = var.langfuse_public_key
+    langfuse_secret_key = var.langfuse_secret_key
+    langfuse_host       = var.langfuse_host
   })
 
   tags = {

@@ -1,6 +1,6 @@
 # 1. Create S3 Bucket
 resource "aws_s3_bucket" "wheels_bucket" {
-  bucket = var.bucket_name
+  bucket        = var.bucket_name
   force_destroy = true
 
   tags = {
@@ -29,9 +29,9 @@ resource "aws_s3_bucket_versioning" "versioning" {
 
 # 2. Create the GitHub Actions OIDC Provider
 resource "aws_iam_openid_connect_provider" "github" {
-  url             = "https://token.actions.githubusercontent.com"
-  client_id_list  = ["sts.amazonaws.com"]
-  
+  url            = "https://token.actions.githubusercontent.com"
+  client_id_list = ["sts.amazonaws.com"]
+
   # Thumbprint for token.actions.githubusercontent.com
   thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1", "1c58a2a851ce27073fe04114581630d8a7d302da"]
 }

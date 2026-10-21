@@ -8,9 +8,9 @@ output "aws_iam_role_arn" {
   description = "Set this as AWS_ROLE_ARN in GitHub Secrets"
 }
 
-output "n8n_url" {
-  value       = var.enable_n8n ? module.n8n[0].n8n_url : null
-  description = "n8n URL when the n8n module is enabled"
+output "n8n_cluster_endpoint" {
+  value       = module.n8n_k8s.cluster_endpoint
+  description = "EKS cluster endpoint for n8n_k8s"
 }
 
 output "neo4j_secret_arn" {
