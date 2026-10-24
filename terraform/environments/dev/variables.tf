@@ -140,3 +140,35 @@ variable "ollama_base_url" {
   description = "Base URL for the Ollama service"
   default     = "http://localhost:11434" # Adjust default if needed
 }
+
+variable "n8n_subdomain" {
+  type        = string
+  description = "Subdomain for n8n"
+  default     = "n8n"
+}
+
+variable "openai_api_key" {
+  type        = string
+  description = "OpenAI API Key for n8n runners"
+  sensitive   = true
+  default     = null
+}
+
+variable "n8n_image" {
+  type        = string
+  description = "Docker image for n8n engine"
+  default     = "docker.n8n.io/n8nio/n8n:latest"
+}
+
+variable "n8n_runner_image" {
+  type        = string
+  description = "Docker image for n8n task runner"
+  default     = "n8nio/runners:latest"
+}
+
+variable "n8n_runners_auth_token" {
+  type        = string
+  description = "Shared auth token between n8n engine and runner"
+  default     = "aB9xL2pQ5rV8mZ1kN4cT7jY3wF6hD0gE"
+  sensitive   = true
+}

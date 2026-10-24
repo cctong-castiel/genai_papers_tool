@@ -77,15 +77,31 @@ All commands run from `terraform/environments/dev` and update the same Terraform
 terraform apply
 ```
 
-#### n8n (Kubernetes Module)
+#### n8n (Kubernetes on EKS Module)
 
-Deploy n8n and its task runner into your EKS cluster using the `n8n_k8s` module:
+The `n8n_k8s` module provisions the EKS cluster, worker node group, NGINX Ingress controller, and deploys the n8n engine and n8n-runner workloads modeled directly after `n8n-compose/docker-compose.yaml`, `n8n-compose/Dockerfile`, `n8n-compose/Dockerfile.runner`, and `n8n-compose/n8n-task-runners.json`.
 
-```bash
-terraform apply \
-	-var='n8n_domain_name=n8n.example.com' \
-	-var='n8n_subdomain=n8n'
-```
+1. **Build and push custom images to AWS ECR** (optional, standard images can also be used):
+   ```bash
+   # Create ECR repositories via Terraform first, then build & push:
+   make build-n8n-images
+   make push-n8n-images AWS_REGION=ap-south-1
+   ```
+
+2. **Deploy to EKS with Terraform**:
+   ```bash
+   terraform apply \
+       -var='n8n_domain_name=genai-papers-n8n.com' \
+       -var='n8n_subdomain=n8n'
+   ```
+   Or if specifying custom ECR image URIs:
+   ```bash
+   terraform apply \
+       -var='n8n_domain_name=genai-papers-n8n.com' \
+       -var='n8n_subdomain=n8n' \
+       -var='n8n_image=<ACCOUNT_ID>.dkr.ecr.ap-south-1.amazonaws.com/genai-papers-n8n-eks-cluster-n8n:latest' \
+       -var='n8n_runner_image=<ACCOUNT_ID>.dkr.ecr.ap-south-1.amazonaws.com/genai-papers-n8n-eks-cluster-n8n-runner:latest'
+   ```
 
 #### Neo4j AuraDB connection secret
 

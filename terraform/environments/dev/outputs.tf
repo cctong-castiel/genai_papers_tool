@@ -13,6 +13,21 @@ output "n8n_cluster_endpoint" {
   description = "EKS cluster endpoint for n8n_k8s"
 }
 
+output "n8n_url" {
+  value       = module.n8n_k8s.n8n_url
+  description = "URL to access the n8n web interface"
+}
+
+output "ecr_n8n_repository_url" {
+  value       = module.n8n_k8s.ecr_n8n_repository_url
+  description = "ECR repository URL for n8n engine image"
+}
+
+output "ecr_n8n_runner_repository_url" {
+  value       = module.n8n_k8s.ecr_n8n_runner_repository_url
+  description = "ECR repository URL for n8n task runner image"
+}
+
 output "neo4j_secret_arn" {
   value       = var.enable_neo4j_aura ? module.neo4j_aura[0].secret_arn : null
   description = "AuraDB connection secret ARN when enabled"

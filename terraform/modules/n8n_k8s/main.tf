@@ -10,6 +10,14 @@ terraform {
       source  = "hashicorp/helm"
       version = ">= 2.0.0"
     }
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = ">= 2.0.0"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.0"
+    }
   }
 }
 
@@ -125,6 +133,11 @@ resource "aws_iam_role_policy_attachment" "node_AmazonEC2ContainerRegistryReadOn
   role       = aws_iam_role.node_role.name
 }
 
+resource "aws_iam_role_policy_attachment" "node_AmazonEBSCSIDriverPolicy" {
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"
+  role       = aws_iam_role.node_role.name
+}
+
 # ------------------------------------------------------------------------------
 # 3. EKS CLUSTER & MANAGED NODE GROUP
 # ------------------------------------------------------------------------------
@@ -138,7 +151,9 @@ resource "aws_eks_cluster" "main" {
   }
 
   depends_on = [
-    aws_iam_role_policy_attachment.cluster_AmazonEKSClusterPolicy
+    aws_iam_role_policy_attachment.cluster_AmazonEKSClusterPolicy,
+    aws_internet_gateway.gw,
+    aws_route_table_association.public,
   ]
 }
 
@@ -160,6 +175,8 @@ resource "aws_eks_node_group" "main" {
     aws_iam_role_policy_attachment.node_AmazonEKSWorkerNodePolicy,
     aws_iam_role_policy_attachment.node_AmazonEKS_CNI_Policy,
     aws_iam_role_policy_attachment.node_AmazonEC2ContainerRegistryReadOnly,
+    aws_internet_gateway.gw,
+    aws_route_table_association.public,
   ]
 }
 
@@ -181,6 +198,13 @@ provider "helm" {
   }
 }
 
+# Configure Kubernetes Provider to connect directly to the created EKS cluster
+provider "kubernetes" {
+  host                   = aws_eks_cluster.main.endpoint
+  cluster_ca_certificate = base64decode(aws_eks_cluster.main.certificate_authority[0].data)
+  token                  = data.aws_eks_cluster_auth.main.token
+}
+
 # Example 1: Deploying NGINX Ingress Controller via Helm
 resource "helm_release" "nginx_ingress" {
   name             = "nginx-ingress"
@@ -196,8 +220,13 @@ resource "helm_release" "nginx_ingress" {
     }
   ]
 
-  # Ensure node group is active before deploying Helm charts
-  depends_on = [aws_eks_node_group.main]
+  # Ensure node group and public networking are active before deploying Helm charts,
+  # and ensure the LoadBalancer is destroyed before detaching the Internet Gateway.
+  depends_on = [
+    aws_eks_node_group.main,
+    aws_internet_gateway.gw,
+    aws_route_table_association.public,
+  ]
 }
 
 # Example 2: Deploying Metrics Server via Helm (Required for HPA / kubectl top nodes)

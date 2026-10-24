@@ -7,7 +7,21 @@ module "s3_storage" {
 module "n8n_k8s" {
   source = "../../modules/n8n_k8s"
 
-  aws_region = var.aws_region
+  aws_region             = var.aws_region
+  domain_name            = var.n8n_domain_name
+  subdomain              = var.n8n_subdomain
+  n8n_timezone           = var.n8n_timezone
+  openai_api_key         = var.openai_api_key
+  table_name             = var.table_name
+  graph_uri              = var.neo4j_graph_uri
+  graph_username         = var.neo4j_graph_username
+  graph_password         = var.neo4j_graph_password
+  langfuse_public_key    = var.langfuse_public_key
+  langfuse_secret_key    = var.langfuse_secret_key
+  langfuse_host          = var.langfuse_host
+  n8n_image              = var.n8n_image
+  n8n_runner_image       = var.n8n_runner_image
+  n8n_runners_auth_token = var.n8n_runners_auth_token
 }
 
 module "neo4j_aura" {
