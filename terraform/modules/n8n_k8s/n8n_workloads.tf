@@ -28,7 +28,11 @@ resource "kubernetes_namespace_v1" "n8n" {
     }
   }
 
-  depends_on = [aws_eks_node_group.main]
+  depends_on = [
+    aws_eks_node_group.main,
+    helm_release.nginx_ingress,
+    helm_release.metrics_server,
+  ]
 }
 
 # ------------------------------------------------------------------------------

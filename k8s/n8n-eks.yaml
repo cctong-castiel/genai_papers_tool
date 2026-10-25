@@ -1,0 +1,161 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: n8n-runner-config
+  namespace: default
+data:
+  n8n-task-runners.json: |
+    {
+      "task-runners": [
+        {
+          "runner-type": "python",
+          "workdir": "/home/runner",
+          "command": "/opt/runners/task-runner-python/.venv/bin/python",
+          "args": ["-B", "-X", "disable_remote_debug", "-m", "src.main"],
+          "health-check-server-port": "5682",
+          "allowed-env": [
+            "PATH", "GENERIC_TIMEZONE", "N8N_RUNNERS_TASK_TIMEOUT",
+            "HOME", "PYTHONPATH", "OPENAI_API_KEY", "TABLE_NAME",
+            "GRAPH_USERNAME", "GRAPH_PASSWORD", "GRAPH_URI"
+          ],
+          "env-overrides": {
+            "PYTHONPATH": "/opt/runners/task-runner-python",
+            "N8N_BLOCK_RUNNER_ENV_ACCESS": "false",
+            "N8N_RUNNERS_STDLIB_ALLOW": "*",
+            "N8N_RUNNERS_EXTERNAL_ALLOW": "*",
+            "N8N_RUNNERS_TASK_BROKER_URI": "http://n8n-service:5679",
+            "N8N_RUNNERS_AUTH_TOKEN": "aB9xL2pQ5rV8mZ1kN4cT7jY3wF6hD0gE"
+          }
+        }
+      ]
+    }
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: n8n-pvc
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+
+---
+# 1. Main n8n Engine Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: n8n
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: n8n
+  template:
+    metadata:
+      labels:
+        app: n8n
+    spec:
+      containers:
+      - name: n8n
+        image: docker.n8n.io/n8nio/n8n:latest
+        ports:
+        - containerPort: 5678
+          name: web
+        - containerPort: 5679
+          name: broker
+        env:
+        - name: N8N_RUNNERS_ENABLED
+          value: "false"
+        - name: N8N_RUNNERS_MODE
+          value: "external"
+        - name: N8N_RUNNERS_BROKER_LISTEN_ADDRESS
+          value: "0.0.0.0"
+        - name: N8N_RUNNERS_AUTH_TOKEN
+          value: "aB9xL2pQ5rV8mZ1kN4cT7jY3wF6hD0gE"
+        - name: N8N_PORT
+          value: "5678"
+        - name: N8N_PROTOCOL
+          value: "http"
+        - name: NODE_ENV
+          value: "production"
+        - name: GENERIC_TIMEZONE
+          value: "Asia/Hong_Kong"
+        - name: N8N_RUNNERS_TASK_TIMEOUT
+          value: "900"
+        volumeMounts:
+        - name: n8n-storage
+          mountPath: /home/node/.n8n
+      volumes:
+      - name: n8n-storage
+        persistentVolumeClaim:
+          claimName: n8n-pvc
+
+---
+# 2. Service for n8n (Web Access + Internal Runner Broker Communication)
+apiVersion: v1
+kind: Service
+metadata:
+  name: n8n-service
+  namespace: default
+spec:
+  type: LoadBalancer # Exposes n8n web interface publicly
+  ports:
+  - name: http
+    port: 80
+    targetPort: 5678
+  - name: broker
+    port: 5679
+    targetPort: 5679
+  selector:
+    app: n8n
+
+---
+# 3. Custom Python Runner Deployment (Pulls from ECR)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: n8n-runner
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: n8n-runner
+  template:
+    metadata:
+      labels:
+        app: n8n-runner
+    spec:
+      containers:
+      - name: runner
+        image: <AWS_ACCOUNT_ID>.dkr.ecr.<AWS_REGION>.amazonaws.com/n8n-runner:latest
+        imagePullPolicy: Always
+        env:
+        - name: PYTHONPATH
+          value: "/opt/runners/task-runner-python"
+        - name: N8N_RUNNERS_TASK_TIMEOUT
+          value: "900"
+        - name: N8N_RUNNERS_TASK_BROKER_URI
+          value: "http://n8n-service:5679"
+        - name: N8N_RUNNERS_AUTH_TOKEN
+          value: "aB9xL2pQ5rV8mZ1kN4cT7jY3wF6hD0gE"
+        - name: N8N_RUNNERS_EXTERNAL_ALLOW
+          value: "*"
+        - name: N8N_RUNNERS_STDLIB_ALLOW
+          value: "*"
+        # Add your external secrets/env variables here
+        # - name: OPENAI_API_KEY
+        #   value: "your-api-key"
+        volumeMounts:
+        - name: runner-config
+          mountPath: /etc/n8n-task-runners.json
+          subPath: n8n-task-runners.json
+      volumes:
+      - name: runner-config
+        configMap:
+          name: n8n-runner-config

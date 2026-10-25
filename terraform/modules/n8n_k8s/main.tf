@@ -236,5 +236,9 @@ resource "helm_release" "metrics_server" {
   chart      = "metrics-server"
   namespace  = "kube-system"
 
-  depends_on = [aws_eks_node_group.main]
+  depends_on = [
+    aws_eks_node_group.main,
+    aws_internet_gateway.gw,
+    aws_route_table_association.public,
+  ]
 }

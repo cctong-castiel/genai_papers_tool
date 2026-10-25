@@ -1,0 +1,44 @@
+# 3. Custom Python Runner Deployment (Pulls from ECR)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: n8n-runner
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: n8n-runner
+  template:
+    metadata:
+      labels:
+        app: n8n-runner
+    spec:
+      containers:
+      - name: runner
+        image: <AWS_ACCOUNT_ID>.dkr.ecr.<AWS_REGION>.amazonaws.com/n8n-runner:latest
+        imagePullPolicy: Always
+        env:
+        - name: PYTHONPATH
+          value: "/opt/runners/task-runner-python"
+        - name: N8N_RUNNERS_TASK_TIMEOUT
+          value: "900"
+        - name: N8N_RUNNERS_TASK_BROKER_URI
+          value: "http://n8n-service:5679"
+        - name: N8N_RUNNERS_AUTH_TOKEN
+          value: "aB9xL2pQ5rV8mZ1kN4cT7jY3wF6hD0gE"
+        - name: N8N_RUNNERS_EXTERNAL_ALLOW
+          value: "*"
+        - name: N8N_RUNNERS_STDLIB_ALLOW
+          value: "*"
+        # Add your external secrets/env variables here
+        # - name: OPENAI_API_KEY
+        #   value: "your-api-key"
+        volumeMounts:
+        - name: runner-config
+          mountPath: /etc/n8n-task-runners.json
+          subPath: n8n-task-runners.json
+      volumes:
+      - name: runner-config
+        configMap:
+          name: n8n-runner-config

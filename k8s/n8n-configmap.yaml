@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: n8n-runner-config
+  namespace: default
+data:
+  n8n-task-runners.json: |
+    {
+      "task-runners": [
+        {
+          "runner-type": "python",
+          "workdir": "/home/runner",
+          "command": "/opt/runners/task-runner-python/.venv/bin/python",
+          "args": ["-B", "-X", "disable_remote_debug", "-m", "src.main"],
+          "health-check-server-port": "5682",
+          "allowed-env": [
+            "PATH", "GENERIC_TIMEZONE", "N8N_RUNNERS_TASK_TIMEOUT",
+            "HOME", "PYTHONPATH", "OPENAI_API_KEY", "TABLE_NAME",
+            "GRAPH_USERNAME", "GRAPH_PASSWORD", "GRAPH_URI"
+          ],
+          "env-overrides": {
+            "PYTHONPATH": "/opt/runners/task-runner-python",
+            "N8N_BLOCK_RUNNER_ENV_ACCESS": "false",
+            "N8N_RUNNERS_STDLIB_ALLOW": "*",
+            "N8N_RUNNERS_EXTERNAL_ALLOW": "*",
+            "N8N_RUNNERS_TASK_BROKER_URI": "http://n8n-service:5679",
+            "N8N_RUNNERS_AUTH_TOKEN": "aB9xL2pQ5rV8mZ1kN4cT7jY3wF6hD0gE"
+          }
+        }
+      ]
+    }
