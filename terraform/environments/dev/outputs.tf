@@ -19,12 +19,12 @@ output "n8n_url" {
 }
 
 output "ecr_n8n_repository_url" {
-  value       = module.n8n_k8s.ecr_n8n_repository_url
+  value       = module.n8n_ecr.ecr_n8n_repository_url
   description = "ECR repository URL for n8n engine image"
 }
 
 output "ecr_n8n_runner_repository_url" {
-  value       = module.n8n_k8s.ecr_n8n_runner_repository_url
+  value       = module.n8n_ecr.ecr_n8n_runner_repository_url
   description = "ECR repository URL for n8n task runner image"
 }
 

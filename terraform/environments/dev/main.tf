@@ -4,6 +4,12 @@ module "s3_storage" {
   github_repo = var.github_repo
 }
 
+module "n8n_ecr" {
+  source = "../../modules/n8n_ecr"
+
+  aws_region = var.aws_region
+}
+
 module "n8n_k8s" {
   source = "../../modules/n8n_k8s"
 

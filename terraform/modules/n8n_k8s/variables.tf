@@ -181,12 +181,6 @@ variable "task_runners_json_path" {
   default     = ""
 }
 
-variable "create_ecr_repositories" {
-  type        = bool
-  description = "Create AWS ECR repositories for n8n engine and runner images"
-  default     = true
-}
-
 variable "enable_tls" {
   type        = bool
   description = "Enable TLS on ingress"

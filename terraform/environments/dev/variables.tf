@@ -59,7 +59,7 @@ variable "neo4j_secret_name" {
 
 variable "neo4j_graph_uri" {
   type    = string
-  default = "neo4j+s://example.databases.neo4j.io"
+  default = "neo4j://127.0.0.1:7687"
 }
 
 variable "neo4j_graph_username" {
