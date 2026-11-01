@@ -1,38 +1,50 @@
-# STAGE 1: Pull a fresh Alpine image just to get the apk package manager
-FROM alpine:latest AS alpine
+# ==============================================================================
+# Dockerfile for n8n Python Runner Service (based on n8n-compose/docker-compose.yaml)
+# Build from repository root:
+#   docker build --platform linux/amd64 -t <ECR_REPO_RUNNER>:latest -f n8n-compose/Dockerfile.runner .
+# ==============================================================================
 
-# STAGE 2: Build the final n8n runners image
-FROM n8nio/runners
+# STAGE 1: Pull a fresh Alpine image from AWS Public ECR (avoids Docker Hub 429 rate limits)
+FROM public.ecr.aws/docker/library/alpine:latest AS alpine
 
-# Switch to root to install packages and copy config
+# STAGE 2: Build the final n8n runners image from GitHub Container Registry (avoids Docker Hub 429 rate limits)
+FROM ghcr.io/n8n-io/runners:latest
+
+# Switch to root to install build dependencies and Python packages
 USER root
 
 # Copy the apk binary and its required libraries from the fresh Alpine image
 COPY --from=alpine /sbin/apk /sbin/apk
 COPY --from=alpine /usr/lib/libapk.so* /usr/lib/
 
-# Now you can use apk to install Python and pip!
+# Install system dependencies required to build Python wheels
 RUN apk add --update --no-cache python3 py3-pip build-base libmagic gcc g++ musl-dev linux-headers
 
-# Create a virtual environment for n8n to use
-RUN python3 -m venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH"
-
-# Copy your custom security policy to override the default restrictions
+# Copy custom task-runner security/config file and project source
 COPY n8n-compose/n8n-task-runners.json /etc/n8n-task-runners.json
 COPY pyproject.toml /home/node/pyproject.toml
 COPY src/genai_papers_tool /home/node/src/genai_papers_tool
 
-# Install Python requirements into the venv
+# Install Python requirements into the n8n task-runner-python virtual environment
 COPY reqs/requirements.txt /tmp/requirements.txt
 WORKDIR /opt/runners/task-runner-python
-RUN cd /opt/runners/task-runner-python && \
-    uv pip install -r /tmp/requirements.txt && \
+RUN uv pip install --python /opt/runners/task-runner-python/.venv/bin/python -r /tmp/requirements.txt && \
     rm /tmp/requirements.txt
 
-# Install the project as an editable module into the venv
+# Install genai_papers_tool as an editable package into the task-runner-python venv
 RUN cd /home/node && \
-    uv pip install --python /opt/runners/task-runner-python/.venv/bin/python -e .
+    uv pip install --python /opt/runners/task-runner-python/.venv/bin/python -e . && \
+    chown -R runner:runner /home/node
 
-# Always switch back to the non-root 'node' user for security purposes
+# Default environment variables from docker-compose.yaml (can be overridden at runtime/K8s)
+ENV PYTHONPATH=/opt/runners/task-runner-python \
+    N8N_RUNNERS_TASK_TIMEOUT=900 \
+    N8N_RUNNERS_TASK_BROKER_URI=http://n8n:5679 \
+    N8N_RUNNERS_EXTERNAL_ALLOW=* \
+    N8N_RUNNERS_STDLIB_ALLOW=*
+
+# Expose Python and JS runner health-check ports
+EXPOSE 5681 5682
+
+WORKDIR /home/runner
 USER runner

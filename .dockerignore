@@ -26,3 +26,9 @@ Thumbs.db
 scan_results/
 tests/output/
 *.log
+.env
+**/.env
+secrets/
+terraform/
+coverage_html/
+

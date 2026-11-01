@@ -85,11 +85,11 @@ resource "kubernetes_config_map_v1" "n8n_config" {
     N8N_RUNNERS_STDLIB_ALLOW    = "*"
 
     # --- App Data & Integration Settings ---
-    TABLE_NAME          = coalesce(var.table_name, "")
-    GRAPH_URI           = coalesce(var.graph_uri, "")
-    GRAPH_USERNAME      = coalesce(var.graph_username, "")
-    LANGFUSE_HOST       = coalesce(var.langfuse_host, "")
-    LANGFUSE_PUBLIC_KEY = coalesce(var.langfuse_public_key, "")
+    TABLE_NAME          = var.table_name != null ? var.table_name : ""
+    GRAPH_URI           = var.graph_uri != null ? var.graph_uri : ""
+    GRAPH_USERNAME      = var.graph_username != null ? var.graph_username : ""
+    LANGFUSE_HOST       = var.langfuse_host != null ? var.langfuse_host : ""
+    LANGFUSE_PUBLIC_KEY = var.langfuse_public_key != null ? var.langfuse_public_key : ""
   }
 
   depends_on = [aws_eks_node_group.main]
@@ -108,9 +108,9 @@ resource "kubernetes_secret_v1" "n8n_secrets" {
   data = {
     N8N_ENCRYPTION_KEY     = coalesce(var.n8n_encryption_key, random_password.n8n_encryption_key.result)
     N8N_RUNNERS_AUTH_TOKEN = coalesce(var.n8n_runners_auth_token, "aB9xL2pQ5rV8mZ1kN4cT7jY3wF6hD0gE")
-    OPENAI_API_KEY         = coalesce(var.openai_api_key, "")
-    GRAPH_PASSWORD         = coalesce(var.graph_password, "")
-    LANGFUSE_SECRET_KEY    = coalesce(var.langfuse_secret_key, "")
+    OPENAI_API_KEY         = var.openai_api_key != null ? var.openai_api_key : ""
+    GRAPH_PASSWORD         = var.graph_password != null ? var.graph_password : ""
+    LANGFUSE_SECRET_KEY    = var.langfuse_secret_key != null ? var.langfuse_secret_key : ""
   }
 
   depends_on = [aws_eks_node_group.main]

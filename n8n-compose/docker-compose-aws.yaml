@@ -21,7 +21,11 @@ ervices:
       - /var/run/docker.sock:/var/run/docker.sock:ro
 
   n8n:
-    image: docker.n8n.io/n8nio/n8n:latest # <-- OFFICIAL n8n engine image
+    platform: linux/amd64
+    build:
+      context: ..
+      dockerfile: ./n8n-compose/Dockerfile
+    image: ghcr.io/n8n-io/n8n:latest # <-- OFFICIAL n8n engine image (GHCR avoids Docker Hub 429 rate limits)
     container_name: n8n
     restart: always
     ports:

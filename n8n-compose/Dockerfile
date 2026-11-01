@@ -1,34 +1,37 @@
-# STAGE 1: Pull a fresh Alpine image just to get the apk package manager
-FROM alpine:latest AS alpine
+# ==============================================================================
+# Dockerfile for n8n Engine Service (based on n8n-compose/docker-compose.yaml)
+# Build from repository root:
+#   docker build --platform linux/amd64 -t <ECR_REPO_N8N>:latest -f n8n-compose/Dockerfile .
+# ==============================================================================
 
-# STAGE 2: Build the final n8n image
-FROM docker.n8n.io/n8nio/n8n:latest
+FROM ghcr.io/n8n-io/n8n:latest
 
-# Switch to root user to perform system installations
 USER root
 
-# Copy the apk binary and its required libraries from the fresh Alpine image
-COPY --from=alpine /sbin/apk /sbin/apk
-COPY --from=alpine /usr/lib/libapk.so* /usr/lib/
+# Create directories and copy project files referenced in docker-compose.yaml volumes
+RUN mkdir -p /home/node/.n8n /files /home/node/n8n-scripts /home/node/src
 
-# Now you can use apk to install Python and pip!
-RUN apk add --update --no-cache python3 py3-pip build-base libmagic gcc g++ musl-dev linux-headers
+COPY --chown=node:node n8n-compose/local-files/ /files/
+COPY --chown=node:node n8n-compose/ /home/node/n8n-scripts/
+COPY --chown=node:node src/ /home/node/src/
+COPY --chown=node:node pyproject.toml /home/node/pyproject.toml
+COPY --chown=node:node papers.db /home/node/papers.db
 
-# Create a virtual environment for n8n to use
-RUN python3 -m venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH"
+RUN chown -R node:node /home/node /files
 
-# Install Python requirements into the venv
-COPY reqs/requirements.txt /tmp/requirements.txt
-RUN pip install --no-cache-dir -r /tmp/requirements.txt && rm /tmp/requirements.txt
+# Default environment variables from docker-compose.yaml (can be overridden at runtime/K8s)
+ENV N8N_RUNNERS_ENABLED=false \
+    N8N_RUNNERS_MODE=external \
+    N8N_RUNNERS_BROKER_LISTEN_ADDRESS=0.0.0.0 \
+    N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true \
+    N8N_PORT=5678 \
+    N8N_PROTOCOL=https \
+    NODE_ENV=production \
+    N8N_RESTRICT_FILE_ACCESS_TO=/files \
+    N8N_RUNNERS_TASK_TIMEOUT=900
 
-# Copy project source and configuration
-COPY pyproject.toml /home/node/pyproject.toml
-COPY src/genai_papers_tool /home/node/src/genai_papers_tool
+# Expose n8n web port (5678) and task runner broker port (5679)
+EXPOSE 5678 5679
 
-# Install the project as an editable module into the venv
 WORKDIR /home/node
-RUN pip install -e .
-
-# Always switch back to the non-root 'node' user for security purposes
 USER node

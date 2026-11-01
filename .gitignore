@@ -116,3 +116,4 @@ terraform/environments/dev/.terraform.tfstate.lock.info
 secrets/
 terraform/environments/dev/tfplan
 terraform/environments/dev/secrets.tfvars
+terraform/modules/**/tfplan
