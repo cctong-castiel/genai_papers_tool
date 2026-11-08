@@ -4,6 +4,16 @@ This guide covers building the `linux/amd64` Docker images for n8n, provisioning
 
 ---
 
+## Proof of deploying n8n EKS successfully
+
+These are the screenshots to prove n8n EKS services are created successfully using n8n docker images stored in ECR
+
+![1794128465180](images/EKS_N8N_DEPLOYMENT/eks_pods.png)
+![1794128489478](images/EKS_N8N_DEPLOYMENT/eks_port_forward.png)
+![1794128524809](images/EKS_N8N_DEPLOYMENT/eks_n8n_example.png)
+
+---
+
 ## Part 1: Build Custom n8n Docker Images (`linux/amd64`)
 
 Both [n8n-compose/Dockerfile](./n8n-compose/Dockerfile) and [n8n-compose/Dockerfile.runner](./n8n-compose/Dockerfile.runner) copy project files (`pyproject.toml`, `reqs/requirements.txt`, and `src/genai_papers_tool`), so all Docker build commands must be executed from the **repository root directory**.
