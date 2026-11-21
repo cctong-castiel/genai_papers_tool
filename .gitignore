@@ -117,3 +117,4 @@ secrets/
 terraform/environments/dev/tfplan
 terraform/environments/dev/secrets.tfvars
 terraform/modules/**/tfplan
+assets/architecture/

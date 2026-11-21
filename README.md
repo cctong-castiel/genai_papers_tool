@@ -1,5 +1,8 @@
 # genai_papers_tool
 
+## Architecture
+![architecture diagram](assets/imgs/architecture_gemini-4-neon.png)
+
 ## Build conda environment
 
 ```Shell
